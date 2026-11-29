@@ -424,14 +424,20 @@
           <div class="grid grid-cols-2 gap-2.5">
             <label class="cursor-pointer">
               <input type="radio" name="editRole" value="CUSTOMER" onchange="toggleEditProviderFields()" class="peer sr-only">
-              <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 transition text-center">
-                <div class="text-xs font-bold text-slate-800">ผู้ใช้งานทั่วไป</div>
+              <div id="editRoleCardCustomer" class="p-3 rounded-xl border-2 border-slate-200 transition text-center relative">
+                <span id="editRoleBadgeCustomer" class="hidden bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full mb-1">✓ เลือกอยู่</span>
+                <i class="fa-solid fa-user text-blue-500 text-base mb-1 block"></i>
+                <div id="editRoleTextCustomer" class="text-xs font-bold text-slate-800">ผู้ใช้งานทั่วไป</div>
+                <div id="editRoleSubCustomer" class="text-[10px] text-slate-500">โพสต์ประกาศหารถ</div>
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="editRole" value="PROVIDER" onchange="toggleEditProviderFields()" class="peer sr-only">
-              <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition text-center">
-                <div class="text-xs font-bold text-slate-800">ผู้ให้บริการรถ</div>
+              <div id="editRoleCardProvider" class="p-3 rounded-xl border-2 border-slate-200 transition text-center relative">
+                <span id="editRoleBadgeProvider" class="hidden bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full mb-1">✓ เลือกอยู่</span>
+                <i class="fa-solid fa-truck-pickup text-emerald-500 text-base mb-1 block"></i>
+                <div id="editRoleTextProvider" class="text-xs font-bold text-slate-800">ผู้ให้บริการรถ</div>
+                <div id="editRoleSubProvider" class="text-[10px] text-slate-500">เสนอราคารับงาน</div>
               </div>
             </label>
           </div>
@@ -1035,7 +1041,7 @@
     };
 
     // ==================== VEHICLE PHOTO PREVIEW & COMPRESSION ====================
-    function compressImageToDataURL(file, maxWidth = 800, quality = 0.78) {
+    function compressImageToDataURL(file, maxWidth = 640, quality = 0.72) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -1825,15 +1831,6 @@
       try {
         if (isFirebaseMode) {
           const cred = await createUserWithEmailAndPassword(auth, email, password);
-          if (role === 'PROVIDER' && regVehiclePhotoFile && storage) {
-            try {
-              const storageRef = ref(storage, `vehicles/${cred.user.uid}_${Date.now()}.jpg`);
-              await uploadBytes(storageRef, regVehiclePhotoFile);
-              finalVehiclePhoto = await getDownloadURL(storageRef);
-            } catch (uploadErr) {
-              console.warn('Storage fallback to compressed image:', uploadErr);
-            }
-          }
           const profileData = {
             name,
             phone,
@@ -1924,12 +1921,49 @@
       const role = document.querySelector('input[name="editRole"]:checked').value;
       const extra = document.getElementById('editProviderExtraFields');
       const vehicleInput = document.getElementById('editVehicleType');
+      const custCard = document.getElementById('editRoleCardCustomer');
+      const provCard = document.getElementById('editRoleCardProvider');
+      const custBadge = document.getElementById('editRoleBadgeCustomer');
+      const provBadge = document.getElementById('editRoleBadgeProvider');
+      const custText = document.getElementById('editRoleTextCustomer');
+      const provText = document.getElementById('editRoleTextProvider');
+      const custSub = document.getElementById('editRoleSubCustomer');
+      const provSub = document.getElementById('editRoleSubProvider');
+
       if (role === 'PROVIDER') {
         extra.classList.remove('hidden');
         vehicleInput.required = true;
+        if (provCard && custCard) {
+          provCard.className = 'p-3 rounded-xl border-2 border-emerald-500 ring-2 ring-emerald-500/25 transition text-center relative';
+          provCard.style.backgroundColor = '#064e3b';
+          custCard.className = 'p-3 rounded-xl border-2 border-slate-300 opacity-75 hover:opacity-100 transition text-center relative';
+          custCard.style.backgroundColor = '';
+          provBadge.classList.remove('hidden');
+          provBadge.classList.add('inline-block');
+          custBadge.classList.add('hidden');
+          custBadge.classList.remove('inline-block');
+          provText.style.setProperty('color', '#ffffff', 'important');
+          provSub.style.setProperty('color', '#a7f3d0', 'important');
+          custText.style.removeProperty('color');
+          custSub.style.removeProperty('color');
+        }
       } else {
         extra.classList.add('hidden');
         vehicleInput.required = false;
+        if (provCard && custCard) {
+          custCard.className = 'p-3 rounded-xl border-2 border-blue-500 ring-2 ring-blue-500/25 transition text-center relative';
+          custCard.style.backgroundColor = '#1e3a8a';
+          provCard.className = 'p-3 rounded-xl border-2 border-slate-300 opacity-75 hover:opacity-100 transition text-center relative';
+          provCard.style.backgroundColor = '';
+          custBadge.classList.remove('hidden');
+          custBadge.classList.add('inline-block');
+          provBadge.classList.add('hidden');
+          provBadge.classList.remove('inline-block');
+          custText.style.setProperty('color', '#ffffff', 'important');
+          custSub.style.setProperty('color', '#bfdbfe', 'important');
+          provText.style.removeProperty('color');
+          provSub.style.removeProperty('color');
+        }
       }
     };
 
@@ -1950,15 +1984,6 @@
 
       try {
         if (isFirebaseMode) {
-          if (role === 'PROVIDER' && editVehiclePhotoFile && storage) {
-            try {
-              const storageRef = ref(storage, `vehicles/${currentUser.uid}_${Date.now()}.jpg`);
-              await uploadBytes(storageRef, editVehiclePhotoFile);
-              finalVehiclePhoto = await getDownloadURL(storageRef);
-            } catch (uploadErr) {
-              console.warn('Storage fallback:', uploadErr);
-            }
-          }
           const updatedFields = {
             role,
             name,
@@ -2082,20 +2107,6 @@
 
       try {
         if (isFirebaseMode) {
-          if (selectedImageFiles.length > 0 && storage) {
-            try {
-              const uploadedUrls = [];
-              for (const file of selectedImageFiles) {
-                const storageRef = ref(storage, `threads/${Date.now()}_${file.name}`);
-                await uploadBytes(storageRef, file);
-                const url = await getDownloadURL(storageRef);
-                uploadedUrls.push(url);
-              }
-              newThreadData.images = uploadedUrls;
-            } catch (uploadErr) {
-              console.warn('Storage fallback to compressed data:', uploadErr);
-            }
-          }
           await addDoc(collection(db, 'threads'), newThreadData);
         } else {
           newThreadData.id = 'TH-' + Math.floor(1000 + Math.random() * 9000);
