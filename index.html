@@ -458,7 +458,7 @@
     </div>
   </div>
 
-  <!-- 3. Create New Thread Modal -->
+  <!-- 3. Create / Edit Thread Modal -->
   <div id="newThreadModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden animate-fade-in flex flex-col max-h-[90vh]">
       <div class="px-6 py-4 bg-blue-600 text-white flex items-center justify-between shrink-0">
@@ -696,6 +696,8 @@
     let currentMainTab = 'ALL';
     let selectedImagesBase64 = [];
     let selectedImageFiles = [];
+    let editingThreadId = null; // รหัสกระทู้ที่กำลังแก้ไข (null = สร้างใหม่)
+    let editingBidId = null; // รหัสข้อเสนอราคาที่กำลังแก้ไข (null = เสนอใหม่)
     let activeDetailThreadId = null;
     let appConfirmResolver = null;
     let toastTimeout = null;
@@ -753,6 +755,13 @@
       if (!el) return;
       el.classList.add('hidden');
       el.classList.remove('flex');
+      if (id === 'threadDetailModal') {
+        activeDetailThreadId = null;
+        editingBidId = null;
+      }
+      if (id === 'newThreadModal') {
+        editingThreadId = null;
+      }
     };
 
     window.openLightbox = function(src) {
@@ -761,6 +770,20 @@
       img.src = src;
       openModal('lightboxModal');
     };
+
+    // แสดงหน้าต่างยืนยันแบบกำหนดเองแทน confirm()
+    function showAppConfirm(title, message, okLabel = 'ยืนยัน') {
+      const titleEl = document.getElementById('appConfirmTitle');
+      const msgEl = document.getElementById('appConfirmMessage');
+      const okBtn = document.getElementById('appConfirmOkBtn');
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = message;
+      if (okBtn) okBtn.textContent = okLabel;
+      openModal('appConfirmModal');
+      return new Promise((resolve) => {
+        appConfirmResolver = resolve;
+      });
+    }
 
     window.resolveAppConfirm = function(result) {
       window.closeModal('appConfirmModal');
@@ -990,6 +1013,7 @@
         const bids = t.bids || [];
         const cat = getCategoryInfo(t.category);
         const isConfirmed = t.status === 'CONFIRMED';
+        const isAuthor = currentUser && currentUser.uid === t.authorId;
         const thumb = Array.isArray(t.images) && t.images.length > 0 ? t.images[0] : '';
         return `
           <article onclick="openThreadDetail('${escapeHtml(t.id)}')" class="bg-white rounded-2xl border ${isConfirmed ? 'border-emerald-300' : 'border-slate-200'} p-5 shadow-sm hover:shadow-md hover:border-blue-300 transition cursor-pointer flex flex-col md:flex-row gap-4">
@@ -1001,7 +1025,7 @@
                     ${isConfirmed ? 'ยืนยันผู้ให้บริการแล้ว' : 'กำลังเปิดรับเสนอราคา'}
                   </span>
                 </div>
-                <span class="text-slate-400">${escapeHtml(t.createdAt || '')}</span>
+                <span class="text-slate-400">${escapeHtml(t.createdAt || '')}${t.updatedAt ? ` • แก้ไข ${escapeHtml(t.updatedAt)}` : ''}</span>
               </div>
               <h2 class="text-base sm:text-lg font-bold text-slate-800">${escapeHtml(t.title)}</h2>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
@@ -1010,9 +1034,19 @@
                 <div><span class="text-slate-400 block">วัน-เวลา</span><strong class="text-slate-700">${escapeHtml(t.serviceDate)}</strong></div>
               </div>
               <p class="text-sm text-slate-600 line-clamp-2">${escapeHtml(t.description)}</p>
-              <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span class="text-slate-500">โดย <strong class="text-slate-700">${escapeHtml(t.authorName)}</strong></span>
-                <span class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold">${bids.length} ข้อเสนอราคา</span>
+                <div class="flex items-center gap-2">
+                  ${!isConfirmed && isAuthor ? `
+                    <button type="button" onclick="event.stopPropagation(); openEditThreadModal('${escapeHtml(t.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold cursor-pointer">
+                      <i class="fa-solid fa-pen mr-1"></i>แก้ไข
+                    </button>
+                    <button type="button" onclick="event.stopPropagation(); handleDeleteThread('${escapeHtml(t.id)}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 font-semibold cursor-pointer">
+                      <i class="fa-solid fa-trash mr-1"></i>ลบ
+                    </button>
+                  ` : ''}
+                  <span class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold">${bids.length} ข้อเสนอราคา</span>
+                </div>
               </div>
             </div>
             ${thumb ? `<img src="${thumb}" alt="${escapeHtml(t.title)}" class="w-full md:w-44 h-36 md:h-auto object-cover rounded-xl border border-slate-200 shrink-0">` : ''}
@@ -1022,6 +1056,9 @@
     }
 
     window.openThreadDetail = function(threadId) {
+      if (activeDetailThreadId !== threadId) {
+        editingBidId = null;
+      }
       activeDetailThreadId = threadId;
       const t = threads.find(item => item.id === threadId);
       if (!t) return;
@@ -1035,10 +1072,28 @@
       const isConfirmed = t.status === 'CONFIRMED';
       const isAuthor = currentUser && currentUser.uid === t.authorId;
       const isProvider = currentUser && currentUser.role === 'PROVIDER';
+      const editingBid = (!isConfirmed && editingBidId)
+        ? bids.find(b => b.id === editingBidId && currentUser && b.providerId === currentUser.uid)
+        : null;
+      if (editingBidId && !editingBid) {
+        editingBidId = null;
+      }
 
       content.innerHTML = `
         <div class="space-y-3">
-          <h3 class="text-xl font-bold text-slate-900">${escapeHtml(t.title)}</h3>
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <h3 class="text-xl font-bold text-slate-900">${escapeHtml(t.title)}</h3>
+            ${!isConfirmed && isAuthor ? `
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openEditThreadModal('${escapeHtml(t.id)}')" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-pen mr-1"></i>แก้ไขกระทู้
+                </button>
+                <button type="button" onclick="handleDeleteThread('${escapeHtml(t.id)}')" class="px-3 py-1.5 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-trash mr-1"></i>ลบกระทู้
+                </button>
+              </div>
+            ` : ''}
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
             <div><span class="text-slate-400 block">ต้นทาง</span><strong class="text-slate-800">${escapeHtml(t.origin)}</strong></div>
             <div><span class="text-slate-400 block">ปลายทาง</span><strong class="text-slate-800">${escapeHtml(t.destination)}</strong></div>
@@ -1054,14 +1109,15 @@
 
         ${!isConfirmed && isProvider ? `
           <form onsubmit="handleSubmitBid(event, '${escapeHtml(t.id)}')" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
-            <div class="text-sm font-bold text-emerald-800">เสนอราคารับงานนี้</div>
+            <div class="text-sm font-bold text-emerald-800">${editingBid ? 'แก้ไขข้อเสนอราคาของคุณ' : 'เสนอราคารับงานนี้'}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="number" id="bidPriceInput" min="1" required placeholder="ราคา (บาท)" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
-              <input type="text" id="bidVehicleInput" required value="${escapeHtml(currentUser.vehicleType || '')}" placeholder="ประเภทรถที่ใช้" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
+              <input type="number" id="bidPriceInput" min="1" required value="${editingBid ? escapeHtml(editingBid.price) : ''}" placeholder="ราคา (บาท)" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
+              <input type="text" id="bidVehicleInput" required value="${escapeHtml(editingBid ? (editingBid.vehicleDetail || '') : (currentUser.vehicleType || ''))}" placeholder="ประเภทรถที่ใช้" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
             </div>
-            <textarea id="bidNoteInput" rows="2" required placeholder="รายละเอียดเพิ่มเติม..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></textarea>
-            <div class="flex justify-end">
-              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">ส่งข้อเสนอราคา</button>
+            <textarea id="bidNoteInput" rows="2" required placeholder="รายละเอียดเพิ่มเติม..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">${editingBid ? escapeHtml(editingBid.note || '') : ''}</textarea>
+            <div class="flex justify-end gap-2">
+              ${editingBid ? `<button type="button" onclick="cancelEditBid('${escapeHtml(t.id)}')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold cursor-pointer">ยกเลิก</button>` : ''}
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">${editingBid ? 'บันทึกการแก้ไข' : 'ส่งข้อเสนอราคา'}</button>
             </div>
           </form>
         ` : ''}
@@ -1070,16 +1126,25 @@
           <div class="text-sm font-bold text-slate-800">ข้อเสนอราคา (${bids.length})</div>
           ${bids.length === 0 ? `<div class="text-xs text-slate-500 bg-slate-50 p-4 rounded-xl text-center">ยังไม่มีข้อเสนอราคา</div>` : bids.map(b => {
             const accepted = b.id === t.confirmedBidId;
+            const isBidOwner = currentUser && b.providerId === currentUser.uid;
             return `
               <div class="p-4 rounded-xl border ${accepted ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="space-y-1 text-xs">
                   <div class="font-bold text-sm text-slate-800">${escapeHtml(b.providerName)} ${accepted ? '<span class="text-emerald-700">(ยืนยันแล้ว)</span>' : ''}</div>
-                  <div class="text-slate-500">${escapeHtml(b.vehicleDetail || '')} • ${escapeHtml(b.createdAt || '')}</div>
+                  <div class="text-slate-500">${escapeHtml(b.vehicleDetail || '')} • ${escapeHtml(b.createdAt || '')}${b.updatedAt ? ` • แก้ไข ${escapeHtml(b.updatedAt)}` : ''}</div>
                   <div class="text-slate-700">${escapeHtml(b.note || '')}</div>
                   ${accepted ? `<div class="font-bold text-emerald-700">โทร: ${escapeHtml(b.providerPhone || '-')} / ผู้ว่าจ้าง: ${escapeHtml(t.authorPhone || '-')}</div>` : ''}
                 </div>
-                <div class="flex items-center gap-3 shrink-0">
-                  <div class="text-lg font-bold text-blue-700">฿${Number(b.price).toLocaleString()}</div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <div class="text-lg font-bold text-blue-700 mr-1">฿${Number(b.price).toLocaleString()}</div>
+                  ${!isConfirmed && isBidOwner ? `
+                    <button type="button" onclick="startEditBid('${escapeHtml(t.id)}', '${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
+                      <i class="fa-solid fa-pen mr-1"></i>แก้ไข
+                    </button>
+                    <button type="button" onclick="handleDeleteBid('${escapeHtml(t.id)}', '${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">
+                      <i class="fa-solid fa-trash mr-1"></i>ลบ
+                    </button>
+                  ` : ''}
                   ${!isConfirmed && isAuthor ? `<button type="button" onclick="promptConfirmBid('${escapeHtml(t.id)}', '${escapeHtml(b.id)}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">ยืนยันราคา</button>` : ''}
                 </div>
               </div>
@@ -1091,29 +1156,88 @@
       openModal('threadDetailModal');
     };
 
+    window.startEditBid = function(threadId, bidId) {
+      editingBidId = bidId;
+      window.openThreadDetail(threadId);
+      document.getElementById('bidPriceInput')?.focus();
+    };
+
+    window.cancelEditBid = function(threadId) {
+      editingBidId = null;
+      window.openThreadDetail(threadId);
+    };
+
+    window.handleDeleteBid = async function(threadId, bidId) {
+      if (!currentUser || !db) return;
+      const t = threads.find(item => item.id === threadId);
+      if (!t || t.status === 'CONFIRMED') return;
+      const target = (t.bids || []).find(b => b.id === bidId && b.providerId === currentUser.uid);
+      if (!target) return;
+
+      const confirmed = await showAppConfirm(
+        'ลบข้อเสนอราคา?',
+        `ต้องการลบข้อเสนอราคา ฿${Number(target.price).toLocaleString()} ของคุณใช่หรือไม่`,
+        'ลบข้อเสนอราคา'
+      );
+      if (!confirmed) return;
+
+      const nextBids = (t.bids || []).filter(b => !(b.id === bidId && b.providerId === currentUser.uid));
+      try {
+        await updateDoc(doc(db, 'threads', threadId), { bids: nextBids });
+        if (editingBidId === bidId) editingBidId = null;
+        showToast('ลบข้อเสนอราคาเรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast('ลบข้อเสนอราคาไม่สำเร็จ: ' + err.message, 'error');
+      }
+    };
+
     window.handleSubmitBid = async function(e, threadId) {
       e.preventDefault();
       if (!currentUser || currentUser.role !== 'PROVIDER' || !db) return;
       const t = threads.find(item => item.id === threadId);
-      if (!t) return;
+      if (!t || t.status === 'CONFIRMED') return;
 
-      const newBid = {
-        id: 'BID-' + Date.now(),
-        providerId: currentUser.uid,
-        providerName: currentUser.name,
-        providerPhone: currentUser.phone || '-',
-        vehicleDetail: document.getElementById('bidVehicleInput').value.trim(),
-        price: Number(document.getElementById('bidPriceInput').value),
-        note: document.getElementById('bidNoteInput').value.trim(),
-        createdAt: new Date().toLocaleString('th-TH')
-      };
+      const vehicleDetail = document.getElementById('bidVehicleInput').value.trim();
+      const price = Number(document.getElementById('bidPriceInput').value);
+      const note = document.getElementById('bidNoteInput').value.trim();
 
-      const nextBids = [...(t.bids || []), newBid];
+      let nextBids;
+      const isEditing = Boolean(editingBidId);
+      if (isEditing) {
+        nextBids = (t.bids || []).map(b => {
+          if (b.id === editingBidId && b.providerId === currentUser.uid) {
+            return {
+              ...b,
+              providerName: currentUser.name,
+              providerPhone: currentUser.phone || '-',
+              vehicleDetail,
+              price,
+              note,
+              updatedAt: new Date().toLocaleString('th-TH')
+            };
+          }
+          return b;
+        });
+      } else {
+        const newBid = {
+          id: 'BID-' + Date.now(),
+          providerId: currentUser.uid,
+          providerName: currentUser.name,
+          providerPhone: currentUser.phone || '-',
+          vehicleDetail,
+          price,
+          note,
+          createdAt: new Date().toLocaleString('th-TH')
+        };
+        nextBids = [...(t.bids || []), newBid];
+      }
+
       try {
         await updateDoc(doc(db, 'threads', threadId), { bids: nextBids });
-        showToast('ส่งข้อเสนอราคาเรียบร้อยแล้ว', 'success');
+        editingBidId = null;
+        showToast(isEditing ? 'แก้ไขข้อเสนอราคาเรียบร้อยแล้ว' : 'ส่งข้อเสนอราคาเรียบร้อยแล้ว', 'success');
       } catch (err) {
-        showToast('ส่งข้อเสนอราคาไม่สำเร็จ: ' + err.message, 'error');
+        showToast((isEditing ? 'แก้ไขข้อเสนอราคาไม่สำเร็จ: ' : 'ส่งข้อเสนอราคาไม่สำเร็จ: ') + err.message, 'error');
       }
     };
 
@@ -1276,30 +1400,107 @@
       showToast('ออกจากระบบแล้ว', 'info');
     };
 
+    function renderThreadImagePreviews() {
+      const grid = document.getElementById('imagePreviewGrid');
+      if (!grid) return;
+      grid.innerHTML = selectedImagesBase64.map((src, idx) => `
+        <div class="relative">
+          <img src="${src}" class="w-full h-16 object-cover rounded-lg border border-slate-200">
+          <button type="button" onclick="removeSelectedThreadImage(${idx})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center cursor-pointer" title="ลบรูปนี้">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.removeSelectedThreadImage = function(index) {
+      selectedImagesBase64.splice(index, 1);
+      renderThreadImagePreviews();
+    };
+
     window.handleOpenNewThreadModal = function() {
       if (!currentUser) {
         window.openAuthModal('login');
         showToast('กรุณาเข้าสู่ระบบก่อนตั้งกระทู้', 'info');
         return;
       }
+      editingThreadId = null;
+      const modalTitle = document.getElementById('threadModalTitle');
+      const submitBtn = document.getElementById('createThreadSubmitBtn');
+      if (modalTitle) modalTitle.textContent = 'ตั้งกระทู้ประกาศหาบริการยานพาหนะ';
+      if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> โพสต์ประกาศทันที';
+
+      document.getElementById('threadTitle').value = '';
+      document.getElementById('threadServiceDate').value = '';
+      document.getElementById('threadOrigin').value = '';
+      document.getElementById('threadDestination').value = '';
+      document.getElementById('threadDescription').value = '';
+      const fileInput = document.getElementById('threadImages');
+      if (fileInput) fileInput.value = '';
+      selectedImagesBase64 = [];
+      selectedImageFiles = [];
+      renderThreadImagePreviews();
       openModal('newThreadModal');
+    };
+
+    window.openEditThreadModal = function(threadId) {
+      if (!currentUser) return;
+      const t = threads.find(item => item.id === threadId);
+      if (!t || t.authorId !== currentUser.uid || t.status === 'CONFIRMED') return;
+
+      editingThreadId = threadId;
+      const modalTitle = document.getElementById('threadModalTitle');
+      const submitBtn = document.getElementById('createThreadSubmitBtn');
+      if (modalTitle) modalTitle.textContent = 'แก้ไขกระทู้ประกาศหาบริการ';
+      if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกการแก้ไข';
+
+      document.getElementById('threadTitle').value = t.title || '';
+      document.getElementById('threadCategory').value = t.category || 'PICKUP';
+      document.getElementById('threadServiceDate').value = t.serviceDate || '';
+      document.getElementById('threadOrigin').value = t.origin || '';
+      document.getElementById('threadDestination').value = t.destination || '';
+      document.getElementById('threadDescription').value = t.description || '';
+      const fileInput = document.getElementById('threadImages');
+      if (fileInput) fileInput.value = '';
+      selectedImagesBase64 = Array.isArray(t.images) ? [...t.images] : [];
+      selectedImageFiles = [];
+      renderThreadImagePreviews();
+      openModal('newThreadModal');
+    };
+
+    window.handleDeleteThread = async function(threadId) {
+      if (!currentUser || !db) return;
+      const t = threads.find(item => item.id === threadId);
+      if (!t || t.authorId !== currentUser.uid || t.status === 'CONFIRMED') return;
+
+      const confirmed = await showAppConfirm(
+        'ลบกระทู้ประกาศ?',
+        `ต้องการลบกระทู้ "${t.title}" ใช่หรือไม่\nการลบนี้ไม่สามารถย้อนกลับได้`,
+        'ลบกระทู้'
+      );
+      if (!confirmed) return;
+
+      try {
+        await deleteDoc(doc(db, 'threads', threadId));
+        if (activeDetailThreadId === threadId) {
+          window.closeModal('threadDetailModal');
+        }
+        showToast('ลบกระทู้เรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast('ลบกระทู้ไม่สำเร็จ: ' + err.message, 'error');
+      }
     };
 
     window.previewSelectedImages = function(e) {
       const files = Array.from(e.target.files || []).slice(0, 4);
       selectedImageFiles = files;
       selectedImagesBase64 = [];
-      const grid = document.getElementById('imagePreviewGrid');
-      if (!grid) return;
-      grid.innerHTML = '';
+      renderThreadImagePreviews();
       files.forEach(file => {
         const reader = new FileReader();
         reader.onload = ev => {
           selectedImagesBase64.push(ev.target.result);
-          const img = document.createElement('img');
-          img.src = ev.target.result;
-          img.className = 'w-full h-16 object-cover rounded-lg border border-slate-200';
-          grid.appendChild(img);
+          renderThreadImagePreviews();
         };
         reader.readAsDataURL(file);
       });
@@ -1308,35 +1509,45 @@
     window.handleCreateThread = async function(e) {
       e.preventDefault();
       if (!currentUser || !db) return;
-      const newThread = {
+      const fields = {
         title: document.getElementById('threadTitle').value.trim(),
         category: document.getElementById('threadCategory').value,
         serviceDate: document.getElementById('threadServiceDate').value.trim(),
         origin: document.getElementById('threadOrigin').value.trim(),
         destination: document.getElementById('threadDestination').value.trim(),
         description: document.getElementById('threadDescription').value.trim(),
-        images: [...selectedImagesBase64],
-        authorId: currentUser.uid,
-        authorName: currentUser.name,
-        authorPhone: currentUser.phone || '-',
-        createdAt: new Date().toLocaleString('th-TH'),
-        timestamp: Date.now(),
-        status: 'OPEN',
-        confirmedBidId: null,
-        bids: []
+        images: [...selectedImagesBase64]
       };
 
+      const isEditing = Boolean(editingThreadId);
       try {
-        await addDoc(collection(db, 'threads'), newThread);
+        if (isEditing) {
+          await updateDoc(doc(db, 'threads', editingThreadId), {
+            ...fields,
+            updatedAt: new Date().toLocaleString('th-TH')
+          });
+        } else {
+          await addDoc(collection(db, 'threads'), {
+            ...fields,
+            authorId: currentUser.uid,
+            authorName: currentUser.name,
+            authorPhone: currentUser.phone || '-',
+            createdAt: new Date().toLocaleString('th-TH'),
+            timestamp: Date.now(),
+            status: 'OPEN',
+            confirmedBidId: null,
+            bids: []
+          });
+        }
         e.target.reset();
+        editingThreadId = null;
         selectedImagesBase64 = [];
         selectedImageFiles = [];
-        const grid = document.getElementById('imagePreviewGrid');
-        if (grid) grid.innerHTML = '';
+        renderThreadImagePreviews();
         window.closeModal('newThreadModal');
-        showToast('โพสต์ประกาศเรียบร้อยแล้ว', 'success');
+        showToast(isEditing ? 'แก้ไขกระทู้เรียบร้อยแล้ว' : 'โพสต์ประกาศเรียบร้อยแล้ว', 'success');
       } catch (err) {
-        showToast('โพสต์ประกาศไม่สำเร็จ: ' + err.message, 'error');
+        showToast((isEditing ? 'แก้ไขกระทู้ไม่สำเร็จ: ' : 'โพสต์ประกาศไม่สำเร็จ: ') + err.message, 'error');
       }
     };
 
@@ -1519,7 +1730,11 @@
         updateTabCounts();
         renderThreads();
         if (activeDetailThreadId) {
-          window.openThreadDetail(activeDetailThreadId);
+          if (threads.some(item => item.id === activeDetailThreadId)) {
+            window.openThreadDetail(activeDetailThreadId);
+          } else {
+            window.closeModal('threadDetailModal');
+          }
         }
       }, (err) => {
         showToast('ไม่สามารถโหลดกระทู้จาก Firebase: ' + err.message, 'error');
