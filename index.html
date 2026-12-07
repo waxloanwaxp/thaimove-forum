@@ -14,6 +14,7 @@
     body {
       font-family: 'Prompt', sans-serif;
       background-color: #f1f5f9;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
@@ -36,18 +37,114 @@
     .animate-fade-in {
       animation: fadeIn 0.25s ease-out forwards;
     }
+
+    /* Dark Mode Overrides */
+    html.dark body {
+      background-color: #0f172a;
+      color: #e2e8f0;
+    }
+    html.dark .custom-scrollbar::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    html.dark header,
+    html.dark footer,
+    html.dark .bg-white {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/60 {
+      background-color: #0f172a !important;
+    }
+    html.dark .bg-slate-100 {
+      background-color: #334155 !important;
+    }
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-slate-200:hover {
+      background-color: #334155 !important;
+    }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    html.dark .text-slate-900,
+    html.dark .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    html.dark .text-slate-700,
+    html.dark .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    html.dark input,
+    html.dark textarea,
+    html.dark select {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #475569 !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748b !important;
+    }
+    html.dark .bg-blue-50 {
+      background-color: rgba(37, 99, 235, 0.2) !important;
+    }
+    html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/40 {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+    }
+    html.dark .bg-amber-100 {
+      background-color: rgba(245, 158, 11, 0.22) !important;
+      color: #fcd34d !important;
+    }
+    html.dark .bg-emerald-100 {
+      background-color: rgba(16, 185, 129, 0.22) !important;
+      color: #6ee7b7 !important;
+    }
   </style>
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('thaimove_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch {}
+    })();
+  </script>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-  <!-- ==================== 1. TOP STATUS & ADMIN MODE SWITCHER BAR ==================== -->
-  <!-- ซ่อนไว้เป็นค่าเริ่มต้นสำหรับผู้ใช้ทั่วไป แอดมินเปิด/ปิดได้ด้วย ?admin=1 หรือ Ctrl + Shift + A -->
-  <div id="topStatusBar" class="hidden bg-slate-900 text-slate-200 text-xs py-2 px-4 border-b border-slate-700">
+  <!-- ==================== 1. TOP STATUS BAR (MEMBER & ONLINE COUNTS) ==================== -->
+  <!-- แถบสถานะจำนวนสมาชิก ผู้ใช้บริการ ผู้ให้บริการ ทั้งหมด และจำนวนสมาชิกออนไลน์ -->
+  <div id="topStatusBar" class="bg-slate-900 text-slate-200 text-xs py-2 px-4 border-b border-slate-700">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <!-- Left: Current Mode Status & Mode Toggle Button -->
+      <!-- Left: Current Firebase Connection Status -->
       <div id="connectionStatusArea" class="flex flex-wrap items-center gap-2"></div>
-      <!-- Right: Quick Demo User Switcher OR Return to Demo Button -->
-      <div id="demoQuickSwitchArea" class="flex flex-wrap items-center gap-1.5"></div>
+      <!-- Right: Member Counts & Online Count -->
+      <div id="memberStatsArea" class="flex flex-wrap items-center gap-2">
+        <span class="text-slate-300">ผู้ใช้บริการ: <strong id="statCustomers" class="text-sky-300">0</strong></span>
+        <span class="text-slate-600">|</span>
+        <span class="text-slate-300">ผู้ให้บริการ: <strong id="statProviders" class="text-emerald-300">0</strong></span>
+        <span class="text-slate-600">|</span>
+        <span class="text-slate-300">สมาชิกทั้งหมด: <strong id="statTotalMembers" class="text-white">0</strong></span>
+        <span class="text-slate-600">|</span>
+        <span class="inline-flex items-center gap-1.5 text-emerald-300 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>สมาชิกออนไลน์: <strong id="statOnlineCount">0</strong></span>
+        </span>
+      </div>
     </div>
   </div>
 
@@ -64,8 +161,13 @@
         </div>
       </a>
 
-      <!-- User Profile / Edit Profile / Auth Buttons -->
-      <div id="navbarUserArea" class="flex items-center gap-2.5"></div>
+      <!-- Theme Toggle + User Profile / Edit Profile / Auth Buttons -->
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" type="button" onclick="toggleDarkMode()" title="สลับโหมดมืด/สว่าง" aria-label="สลับโหมดมืด/สว่าง" class="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition cursor-pointer">
+          <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+        </button>
+        <div id="navbarUserArea" class="flex items-center gap-2.5"></div>
+      </div>
     </div>
   </header>
 
@@ -443,7 +545,7 @@
     </div>
   </div>
 
-  <!-- Modal 5: Firebase Config Modal (On-Page Mode Switcher Setup) -->
+  <!-- Modal 5: Firebase Config Modal -->
   <div id="firebaseConfigModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -477,7 +579,7 @@
           <div class="flex items-center gap-2">
             <button type="button" onclick="closeModal('firebaseConfigModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">ยกเลิก</button>
             <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
-              <i class="fa-solid fa-plug mr-1"></i> บันทึกและสลับไปโหมด Firebase
+              <i class="fa-solid fa-plug mr-1"></i> บันทึกและเชื่อมต่อ Firebase
             </button>
           </div>
         </div>
@@ -485,7 +587,7 @@
     </div>
   </div>
 
-  <!-- Modal 6: Custom Confirmation Modal (Replaces confirm()) -->
+  <!-- Modal 6: Custom Confirmation Modal -->
   <div id="confirmBidModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in p-6 space-y-4">
       <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto">
@@ -513,7 +615,7 @@
     <span id="toastMessage">แจ้งเตือน</span>
   </div>
 
-  <!-- 7. Custom Confirm Modal (สำหรับยืนยันการลบโพสโดยไม่ใช้ confirm()) -->
+  <!-- 7. Custom Confirm Modal -->
   <div id="appConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in">
       <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
@@ -563,131 +665,28 @@
       { id: 'CRANE', name: 'รถเฮี๊ยบ / เครน', icon: 'fa-trailer' }
     ];
 
-    const DEMO_USERS = [
-      { uid: 'demo_cust_1', name: 'คุณสมชาย ใจดี', email: 'somchai@demo.com', phone: '081-234-5678', role: 'CUSTOMER' },
-      { uid: 'demo_prov_1', name: 'หจก. ขนส่งด่วนใจ', email: 'fast@demo.com', phone: '089-876-5432', role: 'PROVIDER', vehicleType: 'รถกระบะตู้ทึบ & รถ 6 ล้อ', serviceArea: 'กทม. และทั่วประเทศ' },
-      { uid: 'demo_prov_2', name: 'พี่เอก รถตู้ VIP', email: 'aekvan@demo.com', phone: '086-555-9988', role: 'PROVIDER', vehicleType: 'รถตู้ Commuter VIP 10 ที่นั่ง', serviceArea: 'ภาคกลาง ภาคตะวันออก ภาคเหนือ' }
-    ];
-
-    const DEMO_THREADS = [
+    const DEFAULT_PROVIDER_SHOWCASE = [
       {
-        id: 'TH-1001',
-        title: 'ต้องการรถกระบะตู้ทึบ ขนย้ายของหอพักจากลาดพร้าวไปบางนา',
-        category: 'PICKUP',
-        origin: 'ซอยลาดพร้าว 101 กรุงเทพฯ',
-        destination: 'อ.บางพลี จ.สมุทรปราการ',
-        serviceDate: 'พรุ่งนี้ เวลา 09:00 น.',
-        description: 'ขนย้ายของใช้ส่วนตัว มีตู้เย็น 1 ประตู 1 เครื่อง, เครื่องซักผ้าฝาบน 1 เครื่อง, กล่องเสื้อผ้า 8 กล่อง ต้องการคนขับช่วยยกของขึ้น-ลงด้วยครับ',
-        images: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80'],
-        authorId: 'demo_cust_1',
-        authorName: 'คุณสมชาย ใจดี',
-        authorPhone: '081-234-5678',
-        createdAt: '26 พ.ย. 2569 10:15 น.',
-        status: 'OPEN',
-        confirmedBidId: null,
-        bids: [
-          {
-            id: 'BID-501',
-            providerId: 'demo_prov_1',
-            providerName: 'หจก. ขนส่งด่วนใจ',
-            providerPhone: '089-876-5432',
-            vehicleDetail: 'รถกระบะตู้ทึบสูง 2.1 เมตร (กันฝน 100%)',
-            price: 1200,
-            note: 'ราคารวมค่าน้ำมัน ทางด่วน และคนขับช่วยยกของเรียบร้อยครับ พร้อมเข้าตรงเวลา',
-            createdAt: '26 พ.ย. 2569 10:28 น.'
-          }
-        ]
+        name: 'หจก. ขนส่งด่วนใจ',
+        vehicle: 'รถกระบะตู้ทึบสูง 2.1 เมตร',
+        area: 'กทม. - ปริมณฑล และทั่วไทย',
+        image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=80'
       },
       {
-        id: 'TH-1002',
-        title: 'เหมารถตู้ VIP 10 ที่นั่ง ไปสัมมนาเขาใหญ่ 2 วัน 1 คืน',
-        category: 'VAN',
-        origin: 'อาคารสำนักงาน ย่านอโศก กรุงเทพฯ',
-        destination: 'อ.ปากช่อง (เขาใหญ่) จ.นครราชสีมา',
-        serviceDate: '29 - 30 พ.ย. 2569 (ออกเดินทาง 07:00 น.)',
-        description: 'ผู้โดยสาร 8 ท่าน พร้อมกระเป๋าเดินทางขนาดกลาง 8 ใบ เน้นรถสะอาด แอร์เย็น คนขับสุภาพไม่สูบบุหรี่ ขอราคาเหมาไม่รวมน้ำมัน',
-        images: ['https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=600&q=80'],
-        authorId: 'demo_cust_2',
-        authorName: 'คุณนภา บริษัทเอ็นจอย',
-        authorPhone: '082-333-4455',
-        createdAt: '26 พ.ย. 2569 09:40 น.',
-        status: 'OPEN',
-        confirmedBidId: null,
-        bids: [
-          {
-            id: 'BID-502',
-            providerId: 'demo_prov_2',
-            providerName: 'พี่เอก รถตู้ VIP',
-            providerPhone: '086-555-9988',
-            vehicleDetail: 'Toyota Commuter VIP เบาะใหญ่ 10 ที่นั่ง เครื่องเสียงครบ',
-            price: 3800,
-            note: 'วันละ 1,900 บาท x 2 วัน (ไม่รวมน้ำมันและค่าที่พักคนขับ) รถใหม่ปี 2024 ประกันชั้น 1 ครับ',
-            createdAt: '26 พ.ย. 2569 09:55 น.'
-          }
-        ]
+        name: 'พี่เอก รถตู้ VIP',
+        vehicle: 'Toyota Commuter VIP 10 ที่นั่ง',
+        area: 'ภาคกลาง ภาคตะวันออก ภาคเหนือ',
+        image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=700&q=80'
       },
       {
-        id: 'TH-1003',
-        title: 'จ้างรถบรรทุก 6 ล้อ ขนส่งสินค้าพาเลทไปคลังสินค้าชลบุรี',
-        category: 'TRUCK6',
-        origin: 'นิคมฯ บางชัน กรุงเทพฯ',
-        destination: 'อ.ศรีราชา จ.ชลบุรี',
-        serviceDate: '27 พ.ย. 2569 เวลา 08:30 น.',
-        description: 'สินค้าบรรจุกล่องวางบนพาเลทไม้ 6 พาเลท น้ำหนักรวมประมาณ 3.5 ตัน มีรถโฟล์คลิฟท์ตักขึ้น-ลงทั้งต้นทางและปลายทาง',
-        images: ['https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80'],
-        authorId: 'demo_cust_1',
-        authorName: 'คุณสมชาย ใจดี',
-        authorPhone: '081-234-5678',
-        createdAt: '25 พ.ย. 2569 16:20 น.',
-        status: 'CONFIRMED',
-        confirmedBidId: 'BID-503',
-        confirmedAt: '25 พ.ย. 2569 17:05 น.',
-        bids: [
-          {
-            id: 'BID-503',
-            providerId: 'demo_prov_1',
-            providerName: 'หจก. ขนส่งด่วนใจ',
-            providerPhone: '089-876-5432',
-            vehicleDetail: 'รถบรรทุก 6 ล้อตู้ทึบ ยาว 6.5 เมตร',
-            price: 3500,
-            note: 'รถพร้อมเข้าโหลดสินค้า 08:00 น. มีเอกสารใบกำกับภาษีและประกันสินค้าครบครับ',
-            createdAt: '25 พ.ย. 2569 16:45 น.'
-          }
-        ]
-      },
-      {
-        id: 'TH-1004',
-        title: 'เรียกรถสไลด์ ยกรถเก๋งเสียจากมอเตอร์เวย์ไปอู่ย่านพระราม 9',
-        category: 'TOW',
-        origin: 'จุดพักรถมอเตอร์เวย์ กม.25',
-        destination: 'อู่ซ่อมรถ ซอยพระราม 9 ซอย 41',
-        serviceDate: 'ด่วนวันนี้ เวลา 14:00 น.',
-        description: 'รถเก๋ง Honda Civic ไดชาร์จเสีย สตาร์ทไม่ติด เกียร์ว่างเข็นได้ปกติ ต้องการรถสไลด์ถาดกองพื้น',
-        images: [],
-        authorId: 'demo_cust_3',
-        authorName: 'คุณธนา',
-        authorPhone: '085-111-2222',
-        createdAt: '26 พ.ย. 2569 11:00 น.',
-        status: 'CONFIRMED',
-        confirmedBidId: 'BID-504',
-        confirmedAt: '26 พ.ย. 2569 11:20 น.',
-        bids: [
-          {
-            id: 'BID-504',
-            providerId: 'demo_prov_2',
-            providerName: 'พี่เอก รถตู้ VIP',
-            providerPhone: '086-555-9988',
-            vehicleDetail: 'รถสไลด์ถาดกองพื้น ทีมงานพันธมิตรใกล้จุดพักรถ',
-            price: 1800,
-            note: 'ถึงจุดรับภายใน 25 นาทีครับ ดูแลปลอดภัย',
-            createdAt: '26 พ.ย. 2569 11:10 น.'
-          }
-        ]
+        name: 'ทีมงาน 6 ล้อด่วนทั่วไทย',
+        vehicle: 'รถบรรทุก 6 ล้อตู้ทึบ ยาว 6.5 เมตร',
+        area: 'นิคมอุตสาหกรรมและส่งสินค้าทั่วประเทศ',
+        image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80'
       }
     ];
 
     // Global State
-    let isFirebaseMode = false;
     let auth = null;
     let db = null;
     let storage = null;
@@ -698,9 +697,93 @@
     let selectedImagesBase64 = [];
     let selectedImageFiles = [];
     let activeDetailThreadId = null;
-    let editingThreadId = null;
     let appConfirmResolver = null;
     let toastTimeout = null;
+    let carouselItems = [];
+    let currentSlideIndex = 0;
+    let carouselTimer = null;
+
+    // Presence State สำหรับนับจำนวนสมาชิกออนไลน์
+    const sessionPresenceId = 'sess_' + Math.random().toString(36).substring(2, 11);
+    let presenceHeartbeatTimer = null;
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toastNotification');
+      const msg = document.getElementById('toastMessage');
+      const icon = document.getElementById('toastIcon');
+      if (!box || !msg || !icon) return;
+
+      msg.textContent = message;
+      if (type === 'success') {
+        icon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+      } else if (type === 'error') {
+        icon.className = 'fa-solid fa-circle-exclamation text-rose-400 text-base';
+      } else {
+        icon.className = 'fa-solid fa-circle-info text-blue-400 text-base';
+      }
+
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }, 3200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    window.closeModal = function(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    };
+
+    window.openLightbox = function(src) {
+      const img = document.getElementById('lightboxImage');
+      if (!img || !src) return;
+      img.src = src;
+      openModal('lightboxModal');
+    };
+
+    window.resolveAppConfirm = function(result) {
+      window.closeModal('appConfirmModal');
+      if (typeof appConfirmResolver === 'function') {
+        appConfirmResolver(result);
+        appConfirmResolver = null;
+      }
+    };
+
+    function syncThemeToggleIcon() {
+      const icon = document.getElementById('themeToggleIcon');
+      if (!icon) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      icon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+    }
+
+    window.toggleDarkMode = function() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('thaimove_theme', isDark ? 'dark' : 'light');
+      } catch {}
+      syncThemeToggleIcon();
+    };
 
     function getCategoryInfo(catId) {
       return CATEGORIES.find(c => c.id === catId) || { id: catId, name: catId || 'อื่นๆ', icon: 'fa-truck' };
@@ -741,45 +824,31 @@
       renderThreads();
     };
 
-    function renderTopBar() {
+    function renderTopBar(connected = true) {
       const statusArea = document.getElementById('connectionStatusArea');
-      const switchArea = document.getElementById('demoQuickSwitchArea');
-      if (!statusArea || !switchArea) return;
+      if (!statusArea) return;
 
-      if (isFirebaseMode) {
+      if (connected) {
         statusArea.innerHTML = `
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span class="font-semibold text-emerald-300">Firebase Real-time</span>
-          <button type="button" onclick="toggleAppMode('DEMO')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white font-semibold cursor-pointer">สลับเป็น Demo</button>
         `;
-        switchArea.innerHTML = '';
       } else {
         statusArea.innerHTML = `
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span class="font-semibold text-amber-300">Demo Mode (ออฟไลน์)</span>
-          <button type="button" onclick="toggleAppMode('FIREBASE')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer">สลับเป็น Firebase</button>
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          <span class="font-semibold text-rose-300">ยังไม่ได้เชื่อมต่อ Firebase</span>
+          <button type="button" onclick="openFirebaseConfigModal()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer">ตั้งค่า Firebase</button>
         `;
-        switchArea.innerHTML = DEMO_USERS.map(u => {
-          const active = currentUser && currentUser.uid === u.uid;
-          return `
-            <button type="button" onclick="switchDemoUser('${u.uid}')" class="px-2.5 py-1 rounded font-medium transition cursor-pointer ${active ? 'bg-amber-400 text-slate-900 font-bold' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'}">
-              ${escapeHtml(u.name)}
-            </button>
-          `;
-        }).join('');
       }
     }
 
-    window.switchDemoUser = function(uid) {
-      const found = DEMO_USERS.find(u => u.uid === uid);
-      if (!found) return;
-      currentUser = found;
-      saveDemoState();
-      renderTopBar();
-      renderNavbar();
-      updateTabCounts();
-      renderThreads();
-      showToast(`สลับบัญชีทดสอบเป็น ${found.name}`, 'success');
+    window.openFirebaseConfigModal = function() {
+      const cfg = getActiveFirebaseConfig();
+      const input = document.getElementById('firebaseConfigInput');
+      if (cfg && input) {
+        input.value = JSON.stringify(cfg, null, 2);
+      }
+      openModal('firebaseConfigModal');
     };
 
     function renderNavbar() {
@@ -934,133 +1003,229 @@
                 </div>
                 <span class="text-slate-400">${escapeHtml(t.createdAt || '')}</span>
               </div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(t.title)}</h2>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl text-xs">
+              <h2 class="text-base sm:text-lg font-bold text-slate-800">${escapeHtml(t.title)}</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
                 <div><span class="text-slate-400 block">ต้นทาง</span><strong class="text-slate-700">${escapeHtml(t.origin)}</strong></div>
                 <div><span class="text-slate-400 block">ปลายทาง</span><strong class="text-slate-700">${escapeHtml(t.destination)}</strong></div>
                 <div><span class="text-slate-400 block">วัน-เวลา</span><strong class="text-slate-700">${escapeHtml(t.serviceDate)}</strong></div>
               </div>
               <p class="text-sm text-slate-600 line-clamp-2">${escapeHtml(t.description)}</p>
-              <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                <span class="text-slate-500">ผู้ประกาศ: <strong class="text-slate-700">${escapeHtml(t.authorName)}</strong></span>
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="text-slate-500">โดย <strong class="text-slate-700">${escapeHtml(t.authorName)}</strong></span>
                 <span class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold">${bids.length} ข้อเสนอราคา</span>
               </div>
             </div>
-            ${thumb ? `<img src="${escapeHtml(thumb)}" alt="รูปประกอบ" onerror="this.style.display='none'" class="w-full md:w-44 h-36 md:h-auto rounded-xl object-cover border border-slate-200 shrink-0">` : ''}
+            ${thumb ? `<img src="${thumb}" alt="${escapeHtml(t.title)}" class="w-full md:w-44 h-36 md:h-auto object-cover rounded-xl border border-slate-200 shrink-0">` : ''}
           </article>
         `;
       }).join('');
     }
-    window.renderThreads = renderThreads;
+
+    window.openThreadDetail = function(threadId) {
+      activeDetailThreadId = threadId;
+      const t = threads.find(item => item.id === threadId);
+      if (!t) return;
+
+      const idBadge = document.getElementById('detailThreadIdBadge');
+      const content = document.getElementById('threadDetailContent');
+      if (idBadge) idBadge.textContent = `#${t.id}`;
+      if (!content) return;
+
+      const bids = [...(t.bids || [])].sort((a, b) => Number(a.price) - Number(b.price));
+      const isConfirmed = t.status === 'CONFIRMED';
+      const isAuthor = currentUser && currentUser.uid === t.authorId;
+      const isProvider = currentUser && currentUser.role === 'PROVIDER';
+
+      content.innerHTML = `
+        <div class="space-y-3">
+          <h3 class="text-xl font-bold text-slate-900">${escapeHtml(t.title)}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+            <div><span class="text-slate-400 block">ต้นทาง</span><strong class="text-slate-800">${escapeHtml(t.origin)}</strong></div>
+            <div><span class="text-slate-400 block">ปลายทาง</span><strong class="text-slate-800">${escapeHtml(t.destination)}</strong></div>
+            <div><span class="text-slate-400 block">วัน-เวลา</span><strong class="text-slate-800">${escapeHtml(t.serviceDate)}</strong></div>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(t.description)}</p>
+          ${Array.isArray(t.images) && t.images.length ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${t.images.map(src => `<img src="${src}" onclick="openLightbox('${src}')" class="w-full h-24 object-cover rounded-xl border border-slate-200 cursor-zoom-in">`).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        ${!isConfirmed && isProvider ? `
+          <form onsubmit="handleSubmitBid(event, '${escapeHtml(t.id)}')" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+            <div class="text-sm font-bold text-emerald-800">เสนอราคารับงานนี้</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="number" id="bidPriceInput" min="1" required placeholder="ราคา (บาท)" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
+              <input type="text" id="bidVehicleInput" required value="${escapeHtml(currentUser.vehicleType || '')}" placeholder="ประเภทรถที่ใช้" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
+            </div>
+            <textarea id="bidNoteInput" rows="2" required placeholder="รายละเอียดเพิ่มเติม..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">ส่งข้อเสนอราคา</button>
+            </div>
+          </form>
+        ` : ''}
+
+        <div class="space-y-3">
+          <div class="text-sm font-bold text-slate-800">ข้อเสนอราคา (${bids.length})</div>
+          ${bids.length === 0 ? `<div class="text-xs text-slate-500 bg-slate-50 p-4 rounded-xl text-center">ยังไม่มีข้อเสนอราคา</div>` : bids.map(b => {
+            const accepted = b.id === t.confirmedBidId;
+            return `
+              <div class="p-4 rounded-xl border ${accepted ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1 text-xs">
+                  <div class="font-bold text-sm text-slate-800">${escapeHtml(b.providerName)} ${accepted ? '<span class="text-emerald-700">(ยืนยันแล้ว)</span>' : ''}</div>
+                  <div class="text-slate-500">${escapeHtml(b.vehicleDetail || '')} • ${escapeHtml(b.createdAt || '')}</div>
+                  <div class="text-slate-700">${escapeHtml(b.note || '')}</div>
+                  ${accepted ? `<div class="font-bold text-emerald-700">โทร: ${escapeHtml(b.providerPhone || '-')} / ผู้ว่าจ้าง: ${escapeHtml(t.authorPhone || '-')}</div>` : ''}
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <div class="text-lg font-bold text-blue-700">฿${Number(b.price).toLocaleString()}</div>
+                  ${!isConfirmed && isAuthor ? `<button type="button" onclick="promptConfirmBid('${escapeHtml(t.id)}', '${escapeHtml(b.id)}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">ยืนยันราคา</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      openModal('threadDetailModal');
+    };
+
+    window.handleSubmitBid = async function(e, threadId) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'PROVIDER' || !db) return;
+      const t = threads.find(item => item.id === threadId);
+      if (!t) return;
+
+      const newBid = {
+        id: 'BID-' + Date.now(),
+        providerId: currentUser.uid,
+        providerName: currentUser.name,
+        providerPhone: currentUser.phone || '-',
+        vehicleDetail: document.getElementById('bidVehicleInput').value.trim(),
+        price: Number(document.getElementById('bidPriceInput').value),
+        note: document.getElementById('bidNoteInput').value.trim(),
+        createdAt: new Date().toLocaleString('th-TH')
+      };
+
+      const nextBids = [...(t.bids || []), newBid];
+      try {
+        await updateDoc(doc(db, 'threads', threadId), { bids: nextBids });
+        showToast('ส่งข้อเสนอราคาเรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast('ส่งข้อเสนอราคาไม่สำเร็จ: ' + err.message, 'error');
+      }
+    };
+
+    window.promptConfirmBid = function(threadId, bidId) {
+      const t = threads.find(item => item.id === threadId);
+      const b = t && (t.bids || []).find(item => item.id === bidId);
+      if (!t || !b || !db) return;
+
+      const textEl = document.getElementById('confirmBidText');
+      const okBtn = document.getElementById('confirmBidOkBtn');
+      if (textEl) {
+        textEl.innerHTML = `ยืนยันราคา <strong>฿${Number(b.price).toLocaleString()}</strong> จาก <strong>${escapeHtml(b.providerName)}</strong>?`;
+      }
+      if (okBtn) {
+        okBtn.onclick = async () => {
+          try {
+            await updateDoc(doc(db, 'threads', threadId), {
+              status: 'CONFIRMED',
+              confirmedBidId: bidId,
+              confirmedAt: new Date().toLocaleString('th-TH')
+            });
+            window.closeModal('confirmBidModal');
+            showToast('ยืนยันผู้ให้บริการเรียบร้อยแล้ว', 'success');
+          } catch (err) {
+            showToast('ยืนยันราคาไม่สำเร็จ: ' + err.message, 'error');
+          }
+        };
+      }
+      openModal('confirmBidModal');
+    };
 
     window.openAuthModal = function(tab = 'login') {
       window.switchAuthTab(tab);
-      const modal = document.getElementById('authModal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+      openModal('authModal');
     };
 
     window.switchAuthTab = function(tab) {
       const loginForm = document.getElementById('loginForm');
-      const regForm = document.getElementById('registerForm');
-      const btnLogin = document.getElementById('tabLoginBtn');
-      const btnReg = document.getElementById('tabRegisterBtn');
-      if (!loginForm || !regForm) return;
-
+      const registerForm = document.getElementById('registerForm');
+      const tabLogin = document.getElementById('tabLoginBtn');
+      const tabReg = document.getElementById('tabRegisterBtn');
       const isLogin = tab === 'login';
-      loginForm.classList.toggle('hidden', !isLogin);
-      regForm.classList.toggle('hidden', isLogin);
-      if (btnLogin) btnLogin.className = isLogin ? 'py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40 cursor-pointer' : 'py-3 text-slate-500 hover:text-slate-700 cursor-pointer';
-      if (btnReg) btnReg.className = !isLogin ? 'py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40 cursor-pointer' : 'py-3 text-slate-500 hover:text-slate-700 cursor-pointer';
+      if (loginForm) loginForm.classList.toggle('hidden', !isLogin);
+      if (registerForm) registerForm.classList.toggle('hidden', isLogin);
+      if (tabLogin) tabLogin.className = isLogin ? 'py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40 cursor-pointer' : 'py-3 text-slate-500 hover:text-slate-700 cursor-pointer';
+      if (tabReg) tabReg.className = !isLogin ? 'py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40 cursor-pointer' : 'py-3 text-slate-500 hover:text-slate-700 cursor-pointer';
+    };
+
+    window.togglePasswordVisibility = function(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn?.querySelector('i');
+      if (!input || !icon) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      icon.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
     };
 
     window.toggleProviderFields = function() {
-      const role = document.querySelector('input[name="regRole"]:checked')?.value || 'CUSTOMER';
+      const role = document.querySelector('input[name="regRole"]:checked')?.value;
       document.getElementById('providerExtraFields')?.classList.toggle('hidden', role !== 'PROVIDER');
     };
 
     window.toggleEditProviderFields = function() {
-      const role = document.querySelector('input[name="editRole"]:checked')?.value || 'CUSTOMER';
+      const role = document.querySelector('input[name="editRole"]:checked')?.value;
       document.getElementById('editProviderExtraFields')?.classList.toggle('hidden', role !== 'PROVIDER');
     };
 
     window.handleLogin = async function(e) {
       e.preventDefault();
-      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      if (!auth) {
+        showToast('ยังไม่ได้เชื่อมต่อ Firebase', 'error');
+        return;
+      }
+      const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
-
-      if (isFirebaseMode && auth) {
-        try {
-          await signInWithEmailAndPassword(auth, email, password);
-          window.closeModal('authModal');
-          showToast('เข้าสู่ระบบสำเร็จ', 'success');
-        } catch (err) {
-          showToast('เข้าสู่ระบบไม่สำเร็จ: ' + err.message, 'error');
-        }
-        return;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        window.closeModal('authModal');
+        showToast('เข้าสู่ระบบสำเร็จ', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
       }
-
-      const found = DEMO_USERS.find(u => u.email.toLowerCase() === email);
-      if (!found) {
-        showToast('ไม่พบบัญชีทดสอบนี้', 'error');
-        return;
-      }
-      currentUser = found;
-      saveDemoState();
-      window.closeModal('authModal');
-      renderTopBar();
-      renderNavbar();
-      updateTabCounts();
-      renderThreads();
-      showToast(`เข้าสู่ระบบในนาม ${found.name}`, 'success');
     };
 
     window.handleRegister = async function(e) {
       e.preventDefault();
-      const role = document.querySelector('input[name="regRole"]:checked')?.value || 'CUSTOMER';
-      const name = document.getElementById('regName').value.trim();
-      const phone = document.getElementById('regPhone').value.trim();
-      const email = document.getElementById('regEmail').value.trim().toLowerCase();
-      const password = document.getElementById('regPassword').value;
-      const vehicleType = document.getElementById('regVehicleType').value.trim();
-      const serviceArea = document.getElementById('regServiceArea').value.trim();
-
-      const profile = {
-        name,
-        phone,
-        email,
-        role,
-        ...(role === 'PROVIDER' ? { vehicleType, serviceArea } : {})
-      };
-
-      if (isFirebaseMode && auth && db) {
-        try {
-          const cred = await createUserWithEmailAndPassword(auth, email, password);
-          await setDoc(doc(db, 'users', cred.user.uid), profile);
-          currentUser = { uid: cred.user.uid, ...profile };
-          window.closeModal('authModal');
-          renderNavbar();
-          updateTabCounts();
-          renderThreads();
-          showToast('สมัครสมาชิกสำเร็จ', 'success');
-        } catch (err) {
-          showToast('สมัครสมาชิกไม่สำเร็จ: ' + err.message, 'error');
-        }
+      if (!auth || !db) {
+        showToast('ยังไม่ได้เชื่อมต่อ Firebase', 'error');
         return;
       }
+      const role = document.querySelector('input[name="regRole"]:checked')?.value || 'CUSTOMER';
+      const profile = {
+        name: document.getElementById('regName').value.trim(),
+        phone: document.getElementById('regPhone').value.trim(),
+        email: document.getElementById('regEmail').value.trim(),
+        role,
+        vehicleType: document.getElementById('regVehicleType')?.value.trim() || '',
+        serviceArea: document.getElementById('regServiceArea')?.value.trim() || ''
+      };
+      const password = document.getElementById('regPassword').value;
 
-      const newUser = { uid: 'demo_' + Date.now(), ...profile };
-      DEMO_USERS.push(newUser);
-      currentUser = newUser;
-      saveDemoState();
-      window.closeModal('authModal');
-      renderTopBar();
-      renderNavbar();
-      updateTabCounts();
-      renderThreads();
-      showToast('สมัครสมาชิกสำเร็จ', 'success');
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, profile.email, password);
+        await setDoc(doc(db, 'users', cred.user.uid), profile);
+        currentUser = { uid: cred.user.uid, ...profile };
+        window.closeModal('authModal');
+        renderNavbar();
+        updateTabCounts();
+        showToast('สมัครสมาชิกสำเร็จ', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     };
 
     window.openEditProfileModal = function() {
@@ -1073,50 +1238,38 @@
       const radio = document.querySelector(`input[name="editRole"][value="${currentUser.role || 'CUSTOMER'}"]`);
       if (radio) radio.checked = true;
       window.toggleEditProviderFields();
-      const modal = document.getElementById('editProfileModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      openModal('editProfileModal');
     };
 
     window.handleUpdateProfile = async function(e) {
       e.preventDefault();
-      if (!currentUser) return;
-      const role = document.querySelector('input[name="editRole"]:checked')?.value || 'CUSTOMER';
+      if (!currentUser || !db) return;
       const updated = {
         ...currentUser,
-        role,
+        role: document.querySelector('input[name="editRole"]:checked')?.value || 'CUSTOMER',
         name: document.getElementById('editName').value.trim(),
         phone: document.getElementById('editPhone').value.trim(),
-        vehicleType: role === 'PROVIDER' ? document.getElementById('editVehicleType').value.trim() : '',
-        serviceArea: role === 'PROVIDER' ? document.getElementById('editServiceArea').value.trim() : ''
+        vehicleType: document.getElementById('editVehicleType').value.trim(),
+        serviceArea: document.getElementById('editServiceArea').value.trim()
       };
-
-      if (isFirebaseMode && db) {
-        try {
-          await setDoc(doc(db, 'users', currentUser.uid), updated, { merge: true });
-        } catch (err) {
-          showToast('บันทึกข้อมูลไม่สำเร็จ: ' + err.message, 'error');
-          return;
-        }
+      try {
+        await setDoc(doc(db, 'users', currentUser.uid), updated, { merge: true });
+        currentUser = updated;
+        renderNavbar();
+        updateTabCounts();
+        renderThreads();
+        window.closeModal('editProfileModal');
+        showToast('บันทึกข้อมูลสมาชิกแล้ว', 'success');
+      } catch (err) {
+        showToast('บันทึกข้อมูลไม่สำเร็จ: ' + err.message, 'error');
       }
-
-      currentUser = updated;
-      saveDemoState();
-      window.closeModal('editProfileModal');
-      renderTopBar();
-      renderNavbar();
-      updateTabCounts();
-      renderThreads();
-      showToast('บันทึกข้อมูลสมาชิกเรียบร้อยแล้ว', 'success');
     };
 
     window.logoutUser = async function() {
-      if (isFirebaseMode && auth) {
+      if (auth) {
         await signOut(auth);
       }
       currentUser = null;
-      saveDemoState();
-      renderTopBar();
       renderNavbar();
       updateTabCounts();
       renderThreads();
@@ -1129,13 +1282,7 @@
         showToast('กรุณาเข้าสู่ระบบก่อนตั้งกระทู้', 'info');
         return;
       }
-      selectedImagesBase64 = [];
-      selectedImageFiles = [];
-      const preview = document.getElementById('imagePreviewGrid');
-      if (preview) preview.innerHTML = '';
-      const modal = document.getElementById('newThreadModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      openModal('newThreadModal');
     };
 
     window.previewSelectedImages = function(e) {
@@ -1145,7 +1292,6 @@
       const grid = document.getElementById('imagePreviewGrid');
       if (!grid) return;
       grid.innerHTML = '';
-
       files.forEach(file => {
         const reader = new FileReader();
         reader.onload = ev => {
@@ -1161,9 +1307,8 @@
 
     window.handleCreateThread = async function(e) {
       e.preventDefault();
-      if (!currentUser) return;
-
-      const threadData = {
+      if (!currentUser || !db) return;
+      const newThread = {
         title: document.getElementById('threadTitle').value.trim(),
         category: document.getElementById('threadCategory').value,
         serviceDate: document.getElementById('threadServiceDate').value.trim(),
@@ -1174,505 +1319,27 @@
         authorId: currentUser.uid,
         authorName: currentUser.name,
         authorPhone: currentUser.phone || '-',
-        createdAt: formatThaiDateTime(new Date()),
+        createdAt: new Date().toLocaleString('th-TH'),
         timestamp: Date.now(),
         status: 'OPEN',
         confirmedBidId: null,
         bids: []
       };
 
-      if (isFirebaseMode && db) {
-        try {
-          await addDoc(collection(db, 'threads'), threadData);
-        } catch (err) {
-          showToast('โพสต์ประกาศไม่สำเร็จ: ' + err.message, 'error');
-          return;
-        }
-      } else {
-        threads.unshift({ id: 'TH-' + (1000 + threads.length + 1), ...threadData });
-        saveDemoState();
-        updateTabCounts();
-        renderThreads();
-      }
-
-      e.target.reset();
-      window.closeModal('newThreadModal');
-      showToast('โพสต์ประกาศเรียบร้อยแล้ว', 'success');
-    };
-
-    function renderThreadDetailModal(threadId) {
-      const thread = threads.find(t => t.id === threadId);
-      const body = document.getElementById('threadDetailContent');
-      const badge = document.getElementById('detailThreadIdBadge');
-      if (!thread || !body) return;
-
-      activeDetailThreadId = threadId;
-      if (badge) badge.textContent = `#${thread.id}`;
-
-      const isAuthor = currentUser && currentUser.uid === thread.authorId;
-      const isProvider = currentUser && currentUser.role === 'PROVIDER';
-      const isConfirmed = thread.status === 'CONFIRMED';
-      const bids = [...(thread.bids || [])].sort((a, b) => Number(a.price) - Number(b.price));
-
-      body.innerHTML = `
-        <div class="space-y-3">
-          <h2 class="text-xl font-bold text-slate-900">${escapeHtml(thread.title)}</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl text-xs">
-            <div><span class="text-slate-400 block">ต้นทาง</span><strong>${escapeHtml(thread.origin)}</strong></div>
-            <div><span class="text-slate-400 block">ปลายทาง</span><strong>${escapeHtml(thread.destination)}</strong></div>
-            <div><span class="text-slate-400 block">วัน-เวลา</span><strong>${escapeHtml(thread.serviceDate)}</strong></div>
-          </div>
-          <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(thread.description)}</p>
-          ${Array.isArray(thread.images) && thread.images.length > 0 ? `
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              ${thread.images.map(img => `<img src="${escapeHtml(img)}" onclick="openLightbox('${escapeHtml(img)}')" class="w-full h-24 object-cover rounded-xl border border-slate-200 cursor-zoom-in">`).join('')}
-            </div>
-          ` : ''}
-        </div>
-
-        ${!isConfirmed && isProvider ? `
-          <form onsubmit="handleBidSubmit(event, '${escapeHtml(thread.id)}')" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
-            <div class="text-sm font-bold text-emerald-900">เสนอราคาให้บริการ</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="number" id="bidPriceInput" min="1" required placeholder="ราคาสุทธิ (บาท)" class="px-3.5 py-2 bg-white border border-emerald-300 rounded-xl text-sm">
-              <input type="text" id="bidVehicleInput" required value="${escapeHtml(currentUser.vehicleType || '')}" placeholder="ประเภทรถที่ใช้" class="px-3.5 py-2 bg-white border border-emerald-300 rounded-xl text-sm">
-            </div>
-            <textarea id="bidNoteInput" rows="2" required placeholder="รายละเอียดเพิ่มเติม..." class="w-full px-3.5 py-2 bg-white border border-emerald-300 rounded-xl text-sm"></textarea>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer">ส่งข้อเสนอราคา</button>
-          </form>
-        ` : ''}
-
-        <div class="space-y-3">
-          <h3 class="font-bold text-slate-800">รายการเสนอราคา (${bids.length})</h3>
-          ${bids.length === 0 ? `<div class="text-sm text-slate-400">ยังไม่มีผู้เสนอราคา</div>` : bids.map(b => {
-            const won = b.id === thread.confirmedBidId;
-            return `
-              <div class="p-4 rounded-2xl border-2 ${won ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200'} flex flex-col sm:flex-row justify-between gap-3">
-                <div class="space-y-1">
-                  <div class="font-bold text-slate-900">${escapeHtml(b.providerName)} ${won ? '<span class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-full ml-1">ยืนยันแล้ว</span>' : ''}</div>
-                  <div class="text-xs text-slate-500">${escapeHtml(b.vehicleDetail)} • ${escapeHtml(b.createdAt || '')}</div>
-                  <div class="text-sm text-slate-700">${escapeHtml(b.note)}</div>
-                  ${won && (isAuthor || (currentUser && currentUser.uid === b.providerId)) ? `<div class="text-xs font-bold text-emerald-700">โทรผู้ให้บริการ: ${escapeHtml(b.providerPhone)} | โทรผู้ว่าจ้าง: ${escapeHtml(thread.authorPhone)}</div>` : ''}
-                </div>
-                <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-                  <div class="text-xl font-extrabold ${won ? 'text-emerald-600' : 'text-blue-700'}">฿${Number(b.price).toLocaleString()}</div>
-                  ${!isConfirmed && isAuthor ? `<button type="button" onclick="confirmBid('${escapeHtml(thread.id)}', '${escapeHtml(b.id)}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">ยืนยันราคา</button>` : ''}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    window.openThreadDetail = function(threadId) {
-      renderThreadDetailModal(threadId);
-      const modal = document.getElementById('threadDetailModal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    };
-
-    window.handleBidSubmit = async function(e, threadId) {
-      e.preventDefault();
-      const thread = threads.find(t => t.id === threadId);
-      if (!thread || !currentUser) return;
-
-      const bid = {
-        id: 'BID-' + Date.now(),
-        providerId: currentUser.uid,
-        providerName: currentUser.name,
-        providerPhone: currentUser.phone || '-',
-        vehicleDetail: document.getElementById('bidVehicleInput').value.trim(),
-        price: Number(document.getElementById('bidPriceInput').value),
-        note: document.getElementById('bidNoteInput').value.trim(),
-        createdAt: formatThaiDateTime(new Date())
-      };
-
-      const nextBids = [...(thread.bids || []), bid];
-      if (isFirebaseMode && db) {
-        try {
-          await updateDoc(doc(db, 'threads', threadId), { bids: nextBids });
-        } catch (err) {
-          showToast('ส่งข้อเสนอไม่สำเร็จ: ' + err.message, 'error');
-          return;
-        }
-      } else {
-        thread.bids = nextBids;
-        saveDemoState();
-        updateTabCounts();
-        renderThreads();
-        renderThreadDetailModal(threadId);
-      }
-      showToast('ส่งข้อเสนอราคาเรียบร้อยแล้ว', 'success');
-    };
-
-    window.confirmBid = async function(threadId, bidId) {
-      const thread = threads.find(t => t.id === threadId);
-      if (!thread) return;
-
-      if (isFirebaseMode && db) {
-        try {
-          await updateDoc(doc(db, 'threads', threadId), {
-            status: 'CONFIRMED',
-            confirmedBidId: bidId,
-            confirmedAt: formatThaiDateTime(new Date())
-          });
-        } catch (err) {
-          showToast('ยืนยันราคาไม่สำเร็จ: ' + err.message, 'error');
-          return;
-        }
-      } else {
-        thread.status = 'CONFIRMED';
-        thread.confirmedBidId = bidId;
-        thread.confirmedAt = formatThaiDateTime(new Date());
-        saveDemoState();
-        updateTabCounts();
-        renderThreads();
-        renderThreadDetailModal(threadId);
-      }
-      showToast('ยืนยันราคาผู้ให้บริการเรียบร้อยแล้ว', 'success');
-    };
-
-    // ==================== MODE MANAGEMENT (DEMO <-> FIREBASE REAL-TIME) ====================
-    function getActiveFirebaseConfig() {
       try {
-        const saved = JSON.parse(localStorage.getItem('thaimove_firebase_config'));
-        if (saved && saved.apiKey) return saved;
-      } catch {}
-      if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) {
-        return DEFAULT_FIREBASE_CONFIG;
-      }
-      return null;
-    }
-
-    window.toggleAppMode = function(targetMode) {
-      if (targetMode === 'FIREBASE') {
-        const fbConfig = getActiveFirebaseConfig();
-        if (!fbConfig) {
-          openFirebaseConfigModal();
-          return;
-        }
-        localStorage.setItem('thaimove_mode', 'FIREBASE');
-        location.reload();
-      } else {
-        localStorage.setItem('thaimove_mode', 'DEMO');
-        location.reload();
-      }
-    };
-
-    window.openFirebaseConfigModal = function() {
-      const existing = getActiveFirebaseConfig();
-      if (existing) {
-        document.getElementById('firebaseConfigInput').value = JSON.stringify(existing, null, 2);
-      } else {
-        document.getElementById('firebaseConfigInput').value = '';
-      }
-      const modal = document.getElementById('firebaseConfigModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    };
-
-    window.saveFirebaseConfigFromUI = function(e) {
-      e.preventDefault();
-      const raw = document.getElementById('firebaseConfigInput').value.trim();
-
-      try {
-        const startIdx = raw.indexOf('{');
-        const endIdx = raw.lastIndexOf('}');
-        if (startIdx === -1 || endIdx === -1) {
-          throw new Error('ไม่พบรูปแบบ Object { ... }');
-        }
-        const objStr = raw.slice(startIdx, endIdx + 1);
-        const parsedConfig = new Function(`return (${objStr});`)();
-
-        if (!parsedConfig.apiKey || !parsedConfig.projectId) {
-          throw new Error('ข้อมูลไม่ครบถ้วน (ต้องมี apiKey และ projectId)');
-        }
-
-        localStorage.setItem('thaimove_firebase_config', JSON.stringify(parsedConfig));
-        localStorage.setItem('thaimove_mode', 'FIREBASE');
-        location.reload();
+        await addDoc(collection(db, 'threads'), newThread);
+        e.target.reset();
+        selectedImagesBase64 = [];
+        selectedImageFiles = [];
+        const grid = document.getElementById('imagePreviewGrid');
+        if (grid) grid.innerHTML = '';
+        window.closeModal('newThreadModal');
+        showToast('โพสต์ประกาศเรียบร้อยแล้ว', 'success');
       } catch (err) {
-        showToast('รูปแบบ Firebase Config ไม่ถูกต้อง: ' + err.message, 'error');
+        showToast('โพสต์ประกาศไม่สำเร็จ: ' + err.message, 'error');
       }
     };
 
-    window.clearSavedFirebaseConfig = function() {
-      localStorage.removeItem('thaimove_firebase_config');
-      localStorage.setItem('thaimove_mode', 'DEMO');
-      location.reload();
-    };
-
-    // ==================== INITIALIZATION ====================
-    function setupAdminBarVisibility() {
-      const bar = document.getElementById('topStatusBar');
-      if (!bar) return;
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('admin') === '1') {
-        bar.classList.remove('hidden');
-      }
-      window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
-          e.preventDefault();
-          bar.classList.toggle('hidden');
-        }
-      });
-    }
-
-    function showToast(message, type = 'info') {
-      const toast = document.getElementById('toastNotification');
-      const msgEl = document.getElementById('toastMessage');
-      const iconEl = document.getElementById('toastIcon');
-      if (!toast || !msgEl || !iconEl) return;
-
-      msgEl.textContent = message;
-      if (type === 'success') {
-        iconEl.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
-      } else if (type === 'error') {
-        iconEl.className = 'fa-solid fa-circle-exclamation text-rose-400 text-base';
-      } else {
-        iconEl.className = 'fa-solid fa-circle-info text-blue-400 text-base';
-      }
-
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 3200);
-    }
-
-    window.togglePasswordVisibility = function(inputId, btn) {
-      const input = document.getElementById(inputId);
-      if (!input) return;
-      const isHidden = input.type === 'password';
-      input.type = isHidden ? 'text' : 'password';
-      const icon = btn?.querySelector('i');
-      if (icon) {
-        icon.className = isHidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
-      }
-    };
-
-    function initApp() {
-      setupAdminBarVisibility();
-      renderCategoryMenu();
-      const preferredMode = localStorage.getItem('thaimove_mode') || 'FIREBASE';
-      const fbConfig = getActiveFirebaseConfig();
-
-      if (preferredMode !== 'DEMO' && fbConfig) {
-        try {
-          const app = initializeApp(fbConfig);
-          auth = getAuth(app);
-          db = getFirestore(app);
-          storage = getStorage(app);
-          isFirebaseMode = true;
-          setupFirebaseListeners();
-        } catch (err) {
-          console.error('Firebase Init Error:', err);
-          localStorage.setItem('thaimove_mode', 'DEMO');
-          initDemoMode();
-          showToast('เชื่อมต่อ Firebase ไม่สำเร็จ สลับกลับเป็นโหมดทดสอบ: ' + err.message, 'error');
-        }
-      } else {
-        initDemoMode();
-      }
-    }
-
-    function initDemoMode() {
-      isFirebaseMode = false;
-      try {
-        const savedThreads = JSON.parse(localStorage.getItem('thaimove_threads_v2'));
-        threads = Array.isArray(savedThreads) && savedThreads.length > 0 ? savedThreads : JSON.parse(JSON.stringify(DEMO_THREADS));
-      } catch {
-        threads = JSON.parse(JSON.stringify(DEMO_THREADS));
-      }
-
-      try {
-        const savedUser = JSON.parse(localStorage.getItem('thaimove_user_v2'));
-        currentUser = savedUser || DEMO_USERS[0];
-      } catch {
-        currentUser = DEMO_USERS[0];
-      }
-
-      saveDemoState();
-      renderTopBar();
-      renderNavbar();
-      updateTabCounts();
-      renderThreads();
-
-      // ดึงรูปรถผู้ให้บริการในโหมดทดสอบ (หากยังไม่มีจะใช้ภาพตัวอย่างอัตโนมัติ)
-      const demoVehicles = DEMO_USERS
-        .filter(u => u.role === 'PROVIDER' && u.vehiclePhoto)
-        .map(u => ({
-          name: u.name,
-          vehicle: u.vehicleType || 'บริการยานพาหนะ',
-          area: u.serviceArea || 'ให้บริการทั่วไทย',
-          image: u.vehiclePhoto
-        }));
-      initProviderCarousel(demoVehicles);
-    }
-
-    function saveDemoState() {
-      if (isFirebaseMode) return;
-      try {
-        localStorage.setItem('thaimove_threads_v2', JSON.stringify(threads));
-        localStorage.setItem('thaimove_user_v2', JSON.stringify(currentUser));
-      } catch (e) {
-        console.warn('LocalStorage quota exceeded:', e);
-      }
-    }
-
-    function setupFirebaseListeners() {
-      renderTopBar();
-      renderNavbar();
-      updateTabCounts();
-      renderThreads();
-
-      onAuthStateChanged(auth, async (user) => {
-        if (user) {
-          try {
-            const userSnap = await getDoc(doc(db, 'users', user.uid));
-            if (userSnap.exists()) {
-              currentUser = { uid: user.uid, ...userSnap.data() };
-            } else {
-              currentUser = { uid: user.uid, name: user.email.split('@')[0], email: user.email, role: 'CUSTOMER', phone: '-' };
-            }
-          } catch (err) {
-            console.warn('Fetch user profile error:', err);
-            currentUser = { uid: user.uid, name: user.email.split('@')[0], email: user.email, role: 'CUSTOMER', phone: '-' };
-          }
-        } else {
-          currentUser = null;
-        }
-        renderNavbar();
-        updateTabCounts();
-        renderThreads();
-      });
-
-      const q = query(collection(db, 'threads'), orderBy('timestamp', 'desc'));
-      onSnapshot(q, (snapshot) => {
-        threads = snapshot.docs.map(d => ({ id: d.id, ...d.data(), bids: d.data().bids || [] }));
-        updateTabCounts();
-        renderThreads();
-        if (activeDetailThreadId) {
-          renderThreadDetailModal(activeDetailThreadId);
-        }
-      }, (err) => {
-        console.error('Firestore onSnapshot error:', err);
-        showToast('ไม่สามารถโหลดข้อมูลจาก Firestore ได้: ' + err.message, 'error');
-      });
-
-      listenProviderVehiclesForCarousel();
-    }
-
-    // ติดตามรูปถ่ายรถของผู้ให้บริการแบบ Real-time จากคอลเลกชัน users
-    function listenProviderVehiclesForCarousel() {
-      if (!db) return;
-      const providersQuery = query(collection(db, 'users'), where('role', '==', 'PROVIDER'));
-      onSnapshot(providersQuery, (snapshot) => {
-        const vehicles = [];
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          if (data && data.vehiclePhoto) {
-            vehicles.push({
-              name: data.name || 'ผู้ให้บริการยานพาหนะ',
-              vehicle: data.vehicleType || 'บริการยานพาหนะ',
-              area: data.serviceArea || 'ให้บริการทั่วไทย',
-              image: data.vehiclePhoto
-            });
-          }
-        });
-        initProviderCarousel(vehicles);
-      }, (err) => {
-        console.warn('Carousel provider listener warning:', err);
-        initProviderCarousel();
-      });
-    }
-
-    window.resolveAppConfirm = function(result) {
-      const modal = document.getElementById('appConfirmModal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-      if (appConfirmResolver) {
-        const fn = appConfirmResolver;
-        appConfirmResolver = null;
-        fn(Boolean(result));
-      }
-    };
-
-    window.closeModal = function(modalId) {
-      const modal = document.getElementById(modalId);
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-      if (modalId === 'threadDetailModal') {
-        activeDetailThreadId = null;
-      }
-      if (modalId === 'newThreadModal') {
-        editingThreadId = null;
-      }
-    };
-
-    window.openLightbox = function(imgSrc) {
-      document.getElementById('lightboxImage').src = imgSrc;
-      const modal = document.getElementById('lightboxModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    };
-
-    function formatThaiDateTime(date) {
-      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-      const d = date.getDate();
-      const m = months[date.getMonth()];
-      const y = date.getFullYear() + 543;
-      const hh = String(date.getHours()).padStart(2, '0');
-      const mm = String(date.getMinutes()).padStart(2, '0');
-      return `${d} ${m} ${y} ${hh}:${mm} น.`;
-    }
-
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    // ==================== DYNAMIC PROVIDER VEHICLE CAROUSEL (LEFT TO RIGHT) ====================
-    const DEFAULT_PROVIDER_SHOWCASE = [
-      {
-        name: 'หจก. ขนส่งด่วนใจ',
-        vehicle: 'รถกระบะตู้ทึบสูง 2.1 เมตร',
-        area: 'กทม. - ปริมณฑล และทั่วไทย',
-        image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=80'
-      },
-      {
-        name: 'พี่เอก รถตู้ VIP',
-        vehicle: 'Toyota Commuter VIP 10 ที่นั่ง',
-        area: 'ภาคกลาง ภาคตะวันออก ภาคเหนือ',
-        image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=700&q=80'
-      },
-      {
-        name: 'ทีมงาน 6 ล้อด่วนทั่วไทย',
-        vehicle: 'รถบรรทุก 6 ล้อตู้ทึบ ยาว 6.5 เมตร',
-        area: 'นิคมอุตสาหกรรมและส่งสินค้าทั่วประเทศ',
-        image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80'
-      }
-    ];
-
-    let carouselItems = [];
-    let currentSlideIndex = 0;
-    let carouselTimer = null;
-
-    // สร้างแทร็กสไลด์แบบกลับด้านเพื่อให้ดัชนีถัดไปเลื่อนจากซ้ายไปขวา
     function initProviderCarousel(customVehicles = []) {
       const track = document.getElementById('providerCarouselTrack');
       const dotsContainer = document.getElementById('providerCarouselDots');
@@ -1681,15 +1348,13 @@
       carouselItems = customVehicles.length > 0 ? customVehicles : DEFAULT_PROVIDER_SHOWCASE;
       const reversedItems = [...carouselItems].reverse();
 
-      track.innerHTML = reversedItems.map((item) => `
-        <div onclick='openLightbox(${JSON.stringify(item.image || "")})' class="w-full shrink-0 h-44 relative cursor-zoom-in group">
-          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.vehicle)}" onerror="this.src='https://placehold.co/700x360/0f172a/e2e8f0?text=ThaiMove+Vehicle'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+      track.innerHTML = reversedItems.map(item => `
+        <div onclick="openLightbox('${item.image}')" class="w-full shrink-0 h-44 relative cursor-zoom-in group">
+          <img src="${item.image}" alt="${escapeHtml(item.vehicle)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/25 to-transparent"></div>
           <div class="absolute bottom-7 left-3 right-3 text-left">
             <div class="text-xs font-bold text-white truncate">${escapeHtml(item.vehicle)}</div>
-            <div class="text-[11px] text-sky-200 truncate">
-              <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>${escapeHtml(item.name)} • ${escapeHtml(item.area)}
-            </div>
+            <div class="text-[11px] text-sky-200 truncate"><i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>${escapeHtml(item.name)} • ${escapeHtml(item.area)}</div>
           </div>
         </div>
       `).join('');
@@ -1708,18 +1373,14 @@
       const dotsContainer = document.getElementById('providerCarouselDots');
       if (!track || !dotsContainer || carouselItems.length === 0) return;
 
-      const total = carouselItems.length;
-      const trackPosition = (total - 1) - currentSlideIndex;
-
+      const trackPosition = (carouselItems.length - 1) - currentSlideIndex;
       track.style.transition = animate ? 'transform 500ms ease-out' : 'none';
       track.style.transform = `translateX(-${trackPosition * 100}%)`;
 
       Array.from(dotsContainer.children).forEach((dot, idx) => {
-        if (idx === currentSlideIndex) {
-          dot.className = 'h-2 w-5 rounded-full bg-amber-400 transition-all duration-300 cursor-pointer';
-        } else {
-          dot.className = 'h-2 w-2 rounded-full bg-white/50 hover:bg-white/80 transition-all duration-300 cursor-pointer';
-        }
+        dot.className = idx === currentSlideIndex
+          ? 'h-2 w-5 rounded-full bg-amber-400 transition-all duration-300 cursor-pointer'
+          : 'h-2 w-2 rounded-full bg-white/50 hover:bg-white/80 transition-all duration-300 cursor-pointer';
       });
     }
 
@@ -1729,15 +1390,13 @@
       startProviderCarousel();
     };
 
-    function nextProviderSlideLeftToRight() {
-      if (carouselItems.length <= 1) return;
-      currentSlideIndex = (currentSlideIndex + 1) % carouselItems.length;
-      updateCarouselTransform(true);
-    }
-
     function startProviderCarousel() {
       stopProviderCarousel();
-      carouselTimer = setInterval(nextProviderSlideLeftToRight, 3500);
+      carouselTimer = setInterval(() => {
+        if (carouselItems.length <= 1) return;
+        currentSlideIndex = (currentSlideIndex + 1) % carouselItems.length;
+        updateCarouselTransform(true);
+      }, 3500);
     }
 
     function stopProviderCarousel() {
@@ -1750,7 +1409,181 @@
     window.pauseProviderCarousel = stopProviderCarousel;
     window.resumeProviderCarousel = startProviderCarousel;
 
-    // Boot App
+    function getActiveFirebaseConfig() {
+      if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) {
+        return DEFAULT_FIREBASE_CONFIG;
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem('thaimove_firebase_config'));
+        return saved && saved.apiKey ? saved : null;
+      } catch {
+        return null;
+      }
+    }
+
+    window.saveFirebaseConfigFromUI = function(e) {
+      e.preventDefault();
+      let raw = document.getElementById('firebaseConfigInput').value.trim();
+      try {
+        const firstBrace = raw.indexOf('{');
+        const lastBrace = raw.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace !== -1) {
+          raw = raw.substring(firstBrace, lastBrace + 1);
+        }
+        const parsed = Function('"use strict";return (' + raw + ')')();
+        if (!parsed || !parsed.apiKey) throw new Error('ไม่พบ apiKey ใน Config');
+        localStorage.setItem('thaimove_firebase_config', JSON.stringify(parsed));
+        window.location.reload();
+      } catch (err) {
+        showToast('รูปแบบ Firebase Config ไม่ถูกต้อง: ' + err.message, 'error');
+      }
+    };
+
+    window.clearSavedFirebaseConfig = function() {
+      localStorage.removeItem('thaimove_firebase_config');
+      window.location.reload();
+    };
+
+    function updateMemberStatsUI(customers, providers) {
+      const custEl = document.getElementById('statCustomers');
+      const provEl = document.getElementById('statProviders');
+      const totalEl = document.getElementById('statTotalMembers');
+      if (custEl) custEl.textContent = customers;
+      if (provEl) provEl.textContent = providers;
+      if (totalEl) totalEl.textContent = customers + providers;
+    }
+
+    function startFirebasePresenceTracking() {
+      if (!db) return;
+      const presenceRef = doc(db, 'presence', sessionPresenceId);
+
+      const pingPresence = async () => {
+        try {
+          if (!currentUser) {
+            await deleteDoc(presenceRef).catch(() => {});
+            return;
+          }
+          await setDoc(presenceRef, {
+            lastSeen: Date.now(),
+            uid: currentUser.uid
+          });
+        } catch {}
+      };
+
+      pingPresence();
+      if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+      presenceHeartbeatTimer = setInterval(pingPresence, 30000);
+
+      window.addEventListener('beforeunload', () => {
+        deleteDoc(presenceRef).catch(() => {});
+      });
+
+      onSnapshot(collection(db, 'presence'), (snapshot) => {
+        const now = Date.now();
+        const onlineMemberIds = new Set();
+        snapshot.forEach((d) => {
+          const data = d.data();
+          if (data.uid && data.uid !== 'guest' && data.lastSeen && (now - data.lastSeen) < 90000) {
+            onlineMemberIds.add(data.uid);
+          }
+        });
+        const onlineEl = document.getElementById('statOnlineCount');
+        if (onlineEl) onlineEl.textContent = onlineMemberIds.size;
+      }, () => {
+        const onlineEl = document.getElementById('statOnlineCount');
+        if (onlineEl) onlineEl.textContent = currentUser ? 1 : 0;
+      });
+    }
+
+    function setupFirebaseListeners() {
+      renderTopBar(true);
+
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          const snap = await getDoc(doc(db, 'users', user.uid));
+          currentUser = snap.exists()
+            ? { uid: user.uid, ...snap.data() }
+            : { uid: user.uid, name: user.email.split('@')[0], email: user.email, role: 'CUSTOMER', phone: '-' };
+        } else {
+          currentUser = null;
+        }
+        renderNavbar();
+        updateTabCounts();
+        renderThreads();
+        startFirebasePresenceTracking();
+      });
+
+      const q = query(collection(db, 'threads'), orderBy('timestamp', 'desc'));
+      onSnapshot(q, (snapshot) => {
+        threads = snapshot.docs.map(d => ({ id: d.id, ...d.data(), bids: d.data().bids || [] }));
+        updateTabCounts();
+        renderThreads();
+        if (activeDetailThreadId) {
+          window.openThreadDetail(activeDetailThreadId);
+        }
+      }, (err) => {
+        showToast('ไม่สามารถโหลดกระทู้จาก Firebase: ' + err.message, 'error');
+      });
+
+      onSnapshot(collection(db, 'users'), (snapshot) => {
+        let custCount = 0;
+        let provCount = 0;
+        const realVehicles = [];
+
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (data.role === 'PROVIDER') {
+            provCount++;
+            if (data.vehiclePhoto && String(data.vehiclePhoto).trim() !== '') {
+              realVehicles.push({
+                name: data.name || 'ผู้ให้บริการรถรับจ้าง',
+                vehicle: data.vehicleType || 'บริการยานพาหนะ',
+                area: data.serviceArea || 'ให้บริการทั่วไทย',
+                image: data.vehiclePhoto
+              });
+            }
+          } else {
+            custCount++;
+          }
+        });
+
+        updateMemberStatsUI(custCount, provCount);
+        initProviderCarousel(realVehicles);
+      }, () => {
+        updateMemberStatsUI(0, 0);
+        initProviderCarousel([]);
+      });
+    }
+
+    function initApp() {
+      syncThemeToggleIcon();
+      renderCategoryMenu();
+      initProviderCarousel();
+
+      const fbConfig = getActiveFirebaseConfig();
+      if (!fbConfig) {
+        renderTopBar(false);
+        renderNavbar();
+        updateTabCounts();
+        renderThreads();
+        return;
+      }
+
+      try {
+        const app = initializeApp(fbConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        storage = getStorage(app);
+        setupFirebaseListeners();
+      } catch (err) {
+        renderTopBar(false);
+        renderNavbar();
+        updateTabCounts();
+        renderThreads();
+        showToast('เชื่อมต่อ Firebase ไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
     initApp();
   </script>
 </body>
