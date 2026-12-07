@@ -1259,7 +1259,7 @@
         ${!isConfirmed && isProvider ? `
           <form onsubmit="handleSubmitBid(event, '${escapeHtml(t.id)}')" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
             <div class="text-sm font-bold text-emerald-800">${editingBid ? 'แก้ไขข้อเสนอราคาของคุณ' : 'เสนอราคารับงานนี้'}</div>
-            <div class="bg-white/90 border border-emerald-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
               ${currentUser.vehiclePhoto ? `
                 <img src="${currentUser.vehiclePhoto}" alt="รูปรถยนต์ของ ${escapeHtml(currentUser.name)}" onclick="openLightbox('${currentUser.vehiclePhoto}')" class="w-full sm:w-28 h-20 object-cover rounded-lg border border-emerald-200 shrink-0 cursor-zoom-in">
               ` : `
@@ -1269,14 +1269,11 @@
                 </div>
               `}
               <div class="flex-1 min-w-0 space-y-1 text-xs">
-                <div class="font-bold text-slate-800 truncate">${escapeHtml(currentUser.name)}</div>
-                <div class="text-slate-600"><i class="fa-solid fa-truck text-emerald-600 mr-1"></i>ประเภทรถหลัก: <strong>${escapeHtml(currentUser.vehicleType || 'ยังไม่ระบุ')}</strong></div>
-                <div class="text-slate-600"><i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i>พื้นที่ให้บริการ: <strong>${escapeHtml(currentUser.serviceArea || 'ยังไม่ระบุ')}</strong></div>
-                <div class="text-slate-500"><i class="fa-solid fa-phone text-emerald-600 mr-1"></i>เบอร์ติดต่อ (แสดงเมื่อยืนยันราคา): ${escapeHtml(currentUser.phone || '-')}</div>
+                <div class="font-bold text-slate-900 truncate">${escapeHtml(currentUser.name)}</div>
+                <div class="text-slate-700"><i class="fa-solid fa-truck text-emerald-600 mr-1"></i>ประเภทรถหลัก: <strong>${escapeHtml(currentUser.vehicleType || 'ยังไม่ระบุ')}</strong></div>
+                <div class="text-slate-700"><i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i>พื้นที่ให้บริการ: <strong>${escapeHtml(currentUser.serviceArea || 'ยังไม่ระบุ')}</strong></div>
+                <div class="text-slate-600"><i class="fa-solid fa-phone text-emerald-600 mr-1"></i>เบอร์ติดต่อ (แสดงเมื่อยืนยันราคา): ${escapeHtml(currentUser.phone || '-')}</div>
               </div>
-              <button type="button" onclick="openEditProfileModal()" class="self-start sm:self-center px-3 py-1.5 rounded-lg border border-emerald-300 hover:bg-emerald-100/70 text-emerald-800 text-[11px] font-semibold shrink-0 cursor-pointer">
-                <i class="fa-solid fa-pen mr-1"></i>แก้ไขข้อมูลรถ
-              </button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input type="number" id="bidPriceInput" min="1" required value="${editingBid ? escapeHtml(editingBid.price) : ''}" placeholder="ราคา (บาท)" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
