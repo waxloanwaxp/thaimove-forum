@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThaiMove Forum - กระดานประกาศและเสนอราคาบริการยานพาหนะ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt -->
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6.5.1 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #f1f5f9;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    /* Dark Mode Overrides */
+    html.dark body {
+      background-color: #0f172a;
+      color: #e2e8f0;
+    }
+    html.dark .custom-scrollbar::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    html.dark header,
+    html.dark footer,
+    html.dark .bg-white {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/60 {
+      background-color: #0f172a !important;
+    }
+    html.dark .bg-slate-100 {
+      background-color: #334155 !important;
+    }
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-slate-200:hover {
+      background-color: #334155 !important;
+    }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    html.dark .text-slate-900,
+    html.dark .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    html.dark .text-slate-700,
+    html.dark .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    html.dark input,
+    html.dark textarea,
+    html.dark select {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #475569 !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748b !important;
+    }
+    html.dark .bg-blue-50 {
+      background-color: rgba(37, 99, 235, 0.2) !important;
+    }
+    html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/40 {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+    }
+    html.dark .bg-amber-100 {
+      background-color: rgba(245, 158, 11, 0.22) !important;
+      color: #fcd34d !important;
+    }
+    html.dark .bg-emerald-100 {
+      background-color: rgba(16, 185, 129, 0.22) !important;
+      color: #6ee7b7 !important;
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('thaimove_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch {}
+    })();
+  </script>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== 1. TOP STATUS BAR (MEMBER & ONLINE COUNTS) ==================== -->
+  <!-- แถบสถานะจำนวนสมาชิก ผู้ใช้บริการ ผู้ให้บริการ ทั้งหมด และจำนวนสมาชิกออนไลน์ -->
+  <div id="topStatusBar" class="bg-slate-900 text-slate-200 text-xs py-2 px-4 border-b border-slate-700">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Current Firebase Connection Status -->
+      <div id="connectionStatusArea" class="flex flex-wrap items-center gap-2"></div>
+      <!-- Right: Member Counts & Online Count -->
+      <div id="memberStatsArea" class="flex flex-wrap items-center gap-2">
+        <span class="text-slate-300">ผู้ใช้บริการ: <strong id="statCustomers" class="text-sky-300">0</strong></span>
+        <span class="text-slate-600">|</span>
+        <span class="text-slate-300">ผู้ให้บริการ: <strong id="statProviders" class="text-emerald-300">0</strong></span>
+        <span class="text-slate-600">|</span>
+        <span class="text-slate-300">สมาชิกทั้งหมด: <strong id="statTotalMembers" class="text-white">0</strong></span>
+        <span class="text-slate-600">|</span>
+        <span class="inline-flex items-center gap-1.5 text-emerald-300 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>สมาชิกออนไลน์: <strong id="statOnlineCount">0</strong></span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN NAVIGATION BAR ==================== -->
+  <header class="bg-white shadow-sm sticky top-0 z-30 border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <a href="#" onclick="resetToHome(event)" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-blue-600/20 group-hover:bg-blue-700 transition">
+          <i class="fa-solid fa-truck-fast text-lg"></i>
+        </div>
+        <div>
+          <span class="font-bold text-lg text-slate-900 tracking-tight block leading-none">ThaiMove <span class="text-blue-600">Forum</span></span>
+          <span class="text-[11px] text-slate-500 font-normal">ศูนย์กลางประกาศและเสนอราคาบริการยานพาหนะ</span>
+        </div>
+      </a>
+
+      <!-- Theme Toggle + User Profile / Edit Profile / Auth Buttons -->
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" type="button" onclick="toggleDarkMode()" title="สลับโหมดมืด/สว่าง" aria-label="สลับโหมดมืด/สว่าง" class="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition cursor-pointer">
+          <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+        </button>
+        <div id="navbarUserArea" class="flex items-center gap-2.5"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 3. MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+    
+    <!-- Hero / Action Banner พร้อมหน้าต่าง Preview รถผู้ให้บริการด้านซ้าย -->
+    <div class="hero-banner rounded-2xl p-5 md:p-6 text-white shadow-lg mb-6 flex flex-col lg:flex-row items-center gap-6" style="background: linear-gradient(135deg, #0369A1 0%, #0284C7 55%, #1D4ED8 100%);">
+      <!-- ด้านซ้าย: หน้าต่าง Preview รถผู้ให้บริการแบบไดนามิก เลื่อนซ้ายไปขวา วนอัตโนมัติ -->
+      <div class="w-full lg:w-[340px] shrink-0">
+        <div id="providerCarouselBox" class="relative overflow-hidden rounded-xl bg-slate-900/40 border border-white/25 shadow-md backdrop-blur-xs select-none" onmouseenter="pauseProviderCarousel()" onmouseleave="resumeProviderCarousel()">
+          <!-- แทร็กภาพสไลด์ (จัดเรียงแบบเลื่อนซ้ายไปขวา) -->
+          <div id="providerCarouselTrack" class="flex transition-transform duration-500 ease-out"></div>
+
+          <!-- ป้ายกำกับมุมบนซ้าย -->
+          <div class="absolute top-2.5 left-2.5 bg-slate-900/75 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 pointer-events-none">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>รถผู้ให้บริการพร้อมรับงาน</span>
+          </div>
+
+          <!-- จุดบอกตำแหน่ง (Pagination Dots) ด้านล่าง -->
+          <div id="providerCarouselDots" class="absolute bottom-2.5 left-0 right-0 flex items-center justify-center gap-1.5 z-10"></div>
+        </div>
+      </div>
+
+      <!-- ด้านขวา: กรอบข้อความ "ต้องการหารถขนส่ง..." และปุ่มตั้งกระทู้ -->
+      <div class="flex-1 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 w-full">
+        <div>
+          <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium mb-2 text-white">
+            <i class="fa-solid fa-bolt text-amber-300"></i> ระบบจับคู่ผู้ว่าจ้างและผู้ให้บริการรถรับจ้างทั่วไทย
+          </div>
+          <h1 class="text-xl md:text-2xl font-bold mb-1.5 text-white">ต้องการหารถขนส่ง เหมารถตู้ หรือบริการยานพาหนะ?</h1>
+          <p class="text-white/95 text-sm leading-relaxed">โพสต์รายละเอียดงานพร้อมรูปภาพ เพื่อให้ผู้ให้บริการเข้ามาเสนอราคาแข่งขันกันใต้กระทู้</p>
+        </div>
+        <div class="shrink-0 w-full md:w-auto">
+          <button onclick="handleOpenNewThreadModal()" class="w-full md:w-auto bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold px-5 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-plus-circle text-lg"></i>
+            <span>ตั้งกระทู้ประกาศหาบริการ</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Tabs (3 Tabs with Real-time Badges) -->
+    <div class="bg-white rounded-xl p-1.5 shadow-sm border border-slate-200 mb-5 flex flex-wrap gap-1.5">
+      <button id="mainTabAll" onclick="switchMainTab('ALL')" class="flex-1 min-w-[150px] py-2.5 px-4 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 bg-blue-600 text-white shadow-sm cursor-pointer">
+        <i class="fa-solid fa-list-ul"></i>
+        <span>กระดานประกาศทั้งหมด</span>
+        <span id="badgeAllCount" class="bg-white/20 text-white text-xs px-2 py-0.5 rounded-full">0</span>
+      </button>
+
+      <button id="mainTabProposals" onclick="switchMainTab('MY_PROPOSALS')" class="flex-1 min-w-[170px] py-2.5 px-4 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 cursor-pointer">
+        <i class="fa-solid fa-comments-dollar"></i>
+        <span id="labelTabProposals">กระทู้ที่ฉันไปเสนอราคา</span>
+        <span id="badgeProposalsCount" class="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+      </button>
+
+      <button id="mainTabConfirmed" onclick="switchMainTab('MY_CONFIRMED')" class="flex-1 min-w-[170px] py-2.5 px-4 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 cursor-pointer">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>งานที่ยืนยันแล้วของฉัน</span>
+        <span id="badgeConfirmedCount" class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+      </button>
+    </div>
+
+    <!-- Vehicle Category Menu (2 Rows x 4 Columns = 8 Categories) & Filters -->
+    <div id="filterSection" class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 mb-6 space-y-4">
+      <div>
+        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2.5 flex items-center justify-between">
+          <span><i class="fa-solid fa-layer-group mr-1 text-blue-600"></i> เลือกหมวดหมู่ประเภทยานพาหนะ</span>
+          <span id="activeCategoryText" class="text-blue-600 font-medium">แสดง: ทั้งหมด</span>
+        </div>
+        <div id="categoryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-3 items-center justify-between">
+        <div class="relative w-full sm:w-80">
+          <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input type="text" id="searchInput" oninput="renderThreads()" placeholder="ค้นหาเส้นทาง, จังหวัด, รายละเอียด..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+        </div>
+        <div id="statusFilterWrapper" class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <span class="text-xs text-slate-500 whitespace-nowrap">สถานะงาน:</span>
+          <select id="statusFilter" onchange="renderThreads()" class="bg-slate-50 border border-slate-200 rounded-lg text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">ทุกสถานะ</option>
+            <option value="OPEN">🟢 กำลังเปิดรับเสนอราคา</option>
+            <option value="CONFIRMED">🔒 ยืนยันผู้ให้บริการแล้ว</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thread List Container -->
+    <div id="threadListContainer" class="space-y-4"></div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto px-4">
+      <p class="font-medium text-slate-700 mb-1">ThaiMove Forum - กระดานกลางประกาศและเสนอราคาบริการยานพาหนะ</p>
+      <p>พื้นที่สื่อกลางเชื่อมต่อผู้ว่าจ้างและผู้ให้บริการยานพาหนะ โปรดตรวจสอบเอกสารและตกลงเงื่อนไขก่อนเริ่มงานทุกครั้ง</p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Auth Modal (Login / Register with Password Eye Toggle) -->
+  <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-800" id="authModalTitle">เข้าสู่ระบบ / สมัครสมาชิก</h3>
+        <button onclick="closeModal('authModal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-200/60 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 border-b border-slate-200 text-sm font-semibold">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40 cursor-pointer">เข้าสู่ระบบ</button>
+        <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-3 text-slate-500 hover:text-slate-700 cursor-pointer">สมัครสมาชิกใหม่</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">อีเมล (Email)</label>
+          <input type="email" id="loginEmail" required placeholder="example@email.com" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
+          <div class="relative">
+            <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full pl-3.5 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer" title="แสดง/ซ่อนรหัสผ่าน">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl shadow-md transition cursor-pointer">
+          เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="p-6 space-y-3.5 hidden max-h-[80vh] overflow-y-auto custom-scrollbar">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">เลือกประเภทบัญชีผู้ใช้งาน *</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="regRole" value="CUSTOMER" checked onchange="toggleProviderFields()" class="peer sr-only">
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 transition text-center">
+                <i class="fa-solid fa-user text-blue-600 text-lg mb-1 block"></i>
+                <div class="text-xs font-bold text-slate-800">ผู้ใช้งานทั่วไป</div>
+                <div class="text-[10px] text-slate-500">โพสต์ประกาศหารถ</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="regRole" value="PROVIDER" onchange="toggleProviderFields()" class="peer sr-only">
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition text-center">
+                <i class="fa-solid fa-truck-pickup text-emerald-600 text-lg mb-1 block"></i>
+                <div class="text-xs font-bold text-slate-800">ผู้ให้บริการรถ</div>
+                <div class="text-[10px] text-slate-500">เสนอราคารับงาน</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ติดต่อ / ชื่อบริษัทหรือทีมงาน *</label>
+          <input type="text" id="regName" required placeholder="เช่น คุณสมชาย หรือ หจก. ขนส่งด่วนใจ" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">เบอร์โทรศัพท์ติดต่อ *</label>
+            <input type="tel" id="regPhone" required placeholder="08X-XXX-XXXX" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">อีเมล *</label>
+            <input type="email" id="regEmail" required placeholder="email@domain.com" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร) *</label>
+          <div class="relative">
+            <input type="password" id="regPassword" required minlength="6" placeholder="ตั้งรหัสผ่าน" class="w-full pl-3.5 pr-10 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <button type="button" onclick="togglePasswordVisibility('regPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer" title="แสดง/ซ่อนรหัสผ่าน">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Provider Extra Fields -->
+        <div id="providerExtraFields" class="hidden space-y-3 pt-2 border-t border-slate-200">
+          <div class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-id-card"></i> ข้อมูลเฉพาะผู้ให้บริการยานพาหนะ
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทรถที่ให้บริการหลัก *</label>
+            <select id="regVehicleType" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">พื้นที่ให้บริการ / รายละเอียดเพิ่มเติม</label>
+            <input type="text" id="regServiceArea" placeholder="เช่น กรุงเทพฯ-ปริมณฑล และวิ่งต่างจังหวัดทั่วไทย" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">รูปภาพรถยนต์ที่ให้บริการ</label>
+            <div class="border-2 border-dashed border-slate-300 rounded-xl p-3 text-center hover:border-emerald-500 transition bg-slate-50/60">
+              <input type="file" id="regVehiclePhoto" accept="image/*" onchange="handleProviderVehiclePhotoChange(event, 'register')" class="hidden">
+              <label for="regVehiclePhoto" class="cursor-pointer flex flex-col items-center">
+                <i class="fa-solid fa-camera text-lg text-emerald-600 mb-1"></i>
+                <span class="text-xs font-semibold text-slate-700">คลิกเพื่อเลือกรูปภาพรถยนต์</span>
+                <span class="text-[10px] text-slate-400 mt-0.5">รองรับไฟล์ JPG, PNG, WEBP</span>
+              </label>
+              <div id="regVehiclePhotoPreview" class="mt-2.5 hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="regSubmitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl shadow-md transition cursor-pointer mt-2">
+          ยืนยันการสมัครสมาชิก
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Edit Member Profile Modal -->
+  <div id="editProfileModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+            <i class="fa-solid fa-user-pen"></i>
+          </div>
+          <h3 class="font-bold text-lg text-slate-800">แก้ไขข้อมูลสมาชิก</h3>
+        </div>
+        <button onclick="closeModal('editProfileModal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-200/60 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleUpdateProfile(event)" class="p-6 space-y-4 overflow-y-auto custom-scrollbar">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">อีเมลบัญชีผู้ใช้ (ไม่สามารถแก้ไขได้)</label>
+          <input type="email" id="editEmail" disabled class="w-full px-3.5 py-2 bg-slate-100 border border-slate-200 rounded-xl text-sm text-slate-500 cursor-not-allowed">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">ประเภทบัญชีผู้ใช้งาน *</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="editRole" value="CUSTOMER" onchange="toggleEditProviderFields()" class="peer sr-only">
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 transition text-center">
+                <i class="fa-solid fa-user text-blue-600 text-lg mb-1 block"></i>
+                <div class="text-xs font-bold text-slate-800">ผู้ใช้งานทั่วไป</div>
+                <div class="text-[10px] text-slate-500">โพสต์ประกาศหารถ</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="editRole" value="PROVIDER" onchange="toggleEditProviderFields()" class="peer sr-only">
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition text-center">
+                <i class="fa-solid fa-truck-pickup text-emerald-600 text-lg mb-1 block"></i>
+                <div class="text-xs font-bold text-slate-800">ผู้ให้บริการรถ</div>
+                <div class="text-[10px] text-slate-500">เสนอราคารับงาน</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ติดต่อ / ชื่อบริษัทหรือทีมงาน *</label>
+          <input type="text" id="editName" required placeholder="เช่น คุณสมชาย หรือ หจก. ขนส่งด่วนใจ" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">เบอร์โทรศัพท์ติดต่อ *</label>
+          <input type="tel" id="editPhone" required placeholder="08X-XXX-XXXX" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <!-- Provider Extra Fields -->
+        <div id="editProviderExtraFields" class="hidden space-y-3 pt-2 border-t border-slate-200">
+          <div class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-id-card"></i> ข้อมูลเฉพาะผู้ให้บริการยานพาหนะ
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทรถที่ให้บริการหลัก *</label>
+            <select id="editVehicleType" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">พื้นที่ให้บริการ / รายละเอียดเพิ่มเติม</label>
+            <input type="text" id="editServiceArea" placeholder="เช่น กรุงเทพฯ-ปริมณฑล และวิ่งต่างจังหวัดทั่วไทย" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">รูปภาพรถยนต์ที่ให้บริการ</label>
+            <div class="border-2 border-dashed border-slate-300 rounded-xl p-3 text-center hover:border-emerald-500 transition bg-slate-50/60">
+              <input type="file" id="editVehiclePhoto" accept="image/*" onchange="handleProviderVehiclePhotoChange(event, 'edit')" class="hidden">
+              <label for="editVehiclePhoto" class="cursor-pointer flex flex-col items-center">
+                <i class="fa-solid fa-camera text-lg text-emerald-600 mb-1"></i>
+                <span class="text-xs font-semibold text-slate-700">คลิกเพื่อเปลี่ยนหรือเพิ่มรูปภาพรถยนต์</span>
+                <span class="text-[10px] text-slate-400 mt-0.5">รองรับไฟล์ JPG, PNG, WEBP</span>
+              </label>
+              <div id="editVehiclePhotoPreview" class="mt-2.5 hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" onclick="closeModal('editProfileModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">ยกเลิก</button>
+          <button type="submit" id="saveProfileSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-md transition cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Create / Edit Thread Modal -->
+  <div id="newThreadModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden animate-fade-in flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-blue-600 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <h3 id="threadModalTitle" class="font-bold text-lg">ตั้งกระทู้ประกาศหาบริการยานพาหนะ</h3>
+        </div>
+        <button onclick="closeModal('newThreadModal')" class="text-white/80 hover:text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleCreateThread(event)" class="p-6 space-y-4 overflow-y-auto custom-scrollbar">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้อประกาศ *</label>
+          <input type="text" id="threadTitle" required placeholder="เช่น ต้องการรถกระบะตู้ทึบ ขนย้ายของหอพักจากลาดพร้าวไปบางนา" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดหมู่ประเภทรถที่ต้องการ *</label>
+            <select id="threadCategory" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">วันและเวลาที่ต้องการใช้บริการ *</label>
+            <input type="text" id="threadServiceDate" required placeholder="เช่น พรุ่งนี้ 09:00 น. หรือ 28 พ.ย. 2569" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">จุดรับ / ต้นทาง *</label>
+            <input type="text" id="threadOrigin" required placeholder="เช่น ซอยลาดพร้าว 101 กรุงเทพฯ" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">จุดส่ง / ปลายทาง *</label>
+            <input type="text" id="threadDestination" required placeholder="เช่น อ.บางพลี จ.สมุทรปราการ" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รายละเอียดงาน สิ่งของ หรือจำนวนผู้โดยสาร *</label>
+          <textarea id="threadDescription" rows="4" required placeholder="ระบุรายละเอียดให้ชัดเจน เช่น มีตู้เย็น 1 เครื่อง, กล่องลัง 10 ใบ, ต้องการคนช่วยยกของด้วยหรือไม่..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+        </div>
+
+        <!-- Image Upload -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">แนบรูปภาพประกอบ (รูปสิ่งของ หน้างาน หรือจุดจอดรถ)</label>
+          <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-blue-500 transition bg-slate-50/60">
+            <input type="file" id="threadImages" accept="image/*" multiple onchange="previewSelectedImages(event)" class="hidden">
+            <label for="threadImages" class="cursor-pointer flex flex-col items-center">
+              <i class="fa-solid fa-cloud-arrow-up text-2xl text-blue-600 mb-1"></i>
+              <span class="text-xs font-semibold text-slate-700">คลิกเพื่อเลือกรูปภาพ (สูงสุด 4 รูป)</span>
+              <span class="text-[11px] text-slate-400 mt-0.5">รองรับไฟล์ JPG, PNG, WEBP</span>
+            </label>
+            <div id="imagePreviewGrid" class="grid grid-cols-4 gap-2 mt-3 empty:hidden"></div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('newThreadModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">ยกเลิก</button>
+          <button type="submit" id="createThreadSubmitBtn" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-md transition cursor-pointer">
+            <i class="fa-solid fa-paper-plane mr-1"></i> โพสต์ประกาศทันที
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Thread Detail & Bidding Modal -->
+  <div id="threadDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden animate-fade-in flex flex-col max-h-[92vh]">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-md">รายละเอียดประกาศ</span>
+          <span id="detailThreadIdBadge" class="text-xs text-slate-400"></span>
+        </div>
+        <button onclick="closeModal('threadDetailModal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-200/60 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="threadDetailContent" class="p-6 overflow-y-auto custom-scrollbar space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Firebase Config Modal -->
+  <div id="firebaseConfigModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-fire text-amber-400"></i>
+          <h3 class="font-bold text-base">ตั้งค่าเชื่อมต่อ Firebase Real-time</h3>
+        </div>
+        <button onclick="closeModal('firebaseConfigModal')" class="text-slate-400 hover:text-white w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="saveFirebaseConfigFromUI(event)" class="p-6 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          วางโค้ด <strong>firebaseConfig</strong> (เฉพาะส่วนในวงเล็บปีกกา <code>{ ... }</code> หรือก๊อปปี้มาทั้งก้อนก็ได้) จากหน้า Project Settings ของ Firebase Console
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Firebase Config (JSON / JS Object) *</label>
+          <textarea id="firebaseConfigInput" rows="7" required placeholder='{
+  apiKey: "AIzaSy...",
+  authDomain: "your-app.firebaseapp.com",
+  projectId: "your-app",
+  storageBucket: "your-app.firebasestorage.app",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef"
+}' class="w-full p-3 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="clearSavedFirebaseConfig()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer">
+            ล้างค่า Config
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('firebaseConfigModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">ยกเลิก</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-plug mr-1"></i> บันทึกและเชื่อมต่อ Firebase
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: Custom Confirmation Modal -->
+  <div id="confirmBidModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in p-6 space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto">
+        <i class="fa-solid fa-handshake"></i>
+      </div>
+      <div class="text-center space-y-1.5">
+        <h3 class="font-bold text-lg text-slate-800">ยืนยันเลือกราคาผู้ให้บริการ?</h3>
+        <p id="confirmBidText" class="text-sm text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="flex items-center gap-2.5 pt-2">
+        <button type="button" onclick="closeModal('confirmBidModal')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">ยกเลิก</button>
+        <button type="button" id="confirmBidOkBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md cursor-pointer">ยืนยันราคานี้</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Lightbox Image Modal -->
+  <div id="lightboxModal" onclick="closeModal('lightboxModal')" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4 cursor-zoom-out">
+    <img id="lightboxImage" src="" alt="Preview" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain">
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2.5 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-slate-700">
+    <i id="toastIcon" class="fa-solid fa-circle-info text-blue-400 text-base"></i>
+    <span id="toastMessage">แจ้งเตือน</span>
+  </div>
+
+  <!-- 7. Custom Confirm Modal -->
+  <div id="appConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="appConfirmTitle" class="font-bold text-base text-slate-800">ยืนยันการดำเนินการ</h3>
+        <button type="button" onclick="resolveAppConfirm(false)" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-200/60 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p id="appConfirmMessage" class="text-sm text-slate-600 whitespace-pre-line leading-relaxed"></p>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="resolveAppConfirm(false)" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">ยกเลิก</button>
+          <button type="button" id="appConfirmOkBtn" onclick="resolveAppConfirm(true)" class="px-5 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition cursor-pointer">ยืนยัน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+    // =========================================================================
+    // [สำคัญ] ค่า Firebase Config ของโปรเจกต์ thaimove-forum (เชื่อมต่อ Real-time อัตโนมัติ)
+    // =========================================================================
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBDTU3hDb7OfKw8upnJ-TUWuQXsUYzhGpg",
+      authDomain: "thaimove-forum.firebaseapp.com",
+      projectId: "thaimove-forum",
+      storageBucket: "thaimove-forum.firebasestorage.app",
+      messagingSenderId: "815181452783",
+      appId: "1:815181452783:web:e05b13a4a75fbc0ccfd21a",
+      measurementId: "G-XS20246X05"
+    };
+
+    const CATEGORIES = [
+      { id: 'ALL', name: 'ทั้งหมด', icon: 'fa-border-all' },
+      { id: 'PICKUP', name: 'รถกระบะรับจ้าง', icon: 'fa-truck-pickup' },
+      { id: 'VAN', name: 'รถตู้ VIP / เหมาคัน', icon: 'fa-van-shuttle' },
+      { id: 'TRUCK6', name: 'รถบรรทุก 6 ล้อ', icon: 'fa-truck' },
+      { id: 'TRUCK10', name: 'รถบรรทุก 10 ล้อ/พ่วง', icon: 'fa-truck-moving' },
+      { id: 'TOW', name: 'รถสไลด์ / รถยก', icon: 'fa-car-burst' },
+      { id: 'TAXI', name: 'รถเก๋ง / SUV เหมา', icon: 'fa-car-side' },
+      { id: 'CRANE', name: 'รถเฮี๊ยบ / เครน', icon: 'fa-trailer' }
+    ];
+
+    const DEFAULT_PROVIDER_SHOWCASE = [
+      {
+        name: 'หจก. ขนส่งด่วนใจ',
+        vehicle: 'รถกระบะตู้ทึบสูง 2.1 เมตร',
+        area: 'กทม. - ปริมณฑล และทั่วไทย',
+        image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        name: 'พี่เอก รถตู้ VIP',
+        vehicle: 'Toyota Commuter VIP 10 ที่นั่ง',
+        area: 'ภาคกลาง ภาคตะวันออก ภาคเหนือ',
+        image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        name: 'ทีมงาน 6 ล้อด่วนทั่วไทย',
+        vehicle: 'รถบรรทุก 6 ล้อตู้ทึบ ยาว 6.5 เมตร',
+        area: 'นิคมอุตสาหกรรมและส่งสินค้าทั่วประเทศ',
+        image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80'
+      }
+    ];
+
+    // Global State
+    let auth = null;
+    let db = null;
+    let storage = null;
+    let currentUser = null;
+    let providersById = {}; // แผนที่ข้อมูลผู้ให้บริการตาม uid สำหรับแสดงในหน้าจอเสนอราคา
+    let threads = [];
+    let selectedCategory = 'ALL';
+    let currentMainTab = 'ALL';
+    let selectedImagesBase64 = [];
+    let selectedImageFiles = [];
+    let regVehiclePhotoData = '';
+    let editVehiclePhotoData = '';
+    let editingThreadId = null; // รหัสกระทู้ที่กำลังแก้ไข (null = สร้างใหม่)
+    let editingBidId = null; // รหัสข้อเสนอราคาที่กำลังแก้ไข (null = เสนอใหม่)
+    let activeDetailThreadId = null;
+    let appConfirmResolver = null;
+    let toastTimeout = null;
+    let carouselItems = [];
+    let currentSlideIndex = 0;
+    let carouselTimer = null;
+
+    // Presence State สำหรับนับจำนวนสมาชิกออนไลน์
+    const sessionPresenceId = 'sess_' + Math.random().toString(36).substring(2, 11);
+    let presenceHeartbeatTimer = null;
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toastNotification');
+      const msg = document.getElementById('toastMessage');
+      const icon = document.getElementById('toastIcon');
+      if (!box || !msg || !icon) return;
+
+      msg.textContent = message;
+      if (type === 'success') {
+        icon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+      } else if (type === 'error') {
+        icon.className = 'fa-solid fa-circle-exclamation text-rose-400 text-base';
+      } else {
+        icon.className = 'fa-solid fa-circle-info text-blue-400 text-base';
+      }
+
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }, 3200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    window.closeModal = function(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+      if (id === 'threadDetailModal') {
+        activeDetailThreadId = null;
+        editingBidId = null;
+      }
+      if (id === 'newThreadModal') {
+        editingThreadId = null;
+      }
+    };
+
+    window.openLightbox = function(src) {
+      const img = document.getElementById('lightboxImage');
+      if (!img || !src) return;
+      img.src = src;
+      openModal('lightboxModal');
+    };
+
+    // แสดงหน้าต่างยืนยันแบบกำหนดเองแทน confirm()
+    function showAppConfirm(title, message, okLabel = 'ยืนยัน') {
+      const titleEl = document.getElementById('appConfirmTitle');
+      const msgEl = document.getElementById('appConfirmMessage');
+      const okBtn = document.getElementById('appConfirmOkBtn');
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = message;
+      if (okBtn) okBtn.textContent = okLabel;
+      openModal('appConfirmModal');
+      return new Promise((resolve) => {
+        appConfirmResolver = resolve;
+      });
+    }
+
+    window.resolveAppConfirm = function(result) {
+      window.closeModal('appConfirmModal');
+      if (typeof appConfirmResolver === 'function') {
+        appConfirmResolver(result);
+        appConfirmResolver = null;
+      }
+    };
+
+    function syncThemeToggleIcon() {
+      const icon = document.getElementById('themeToggleIcon');
+      if (!icon) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      icon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+    }
+
+    window.toggleDarkMode = function() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('thaimove_theme', isDark ? 'dark' : 'light');
+      } catch {}
+      syncThemeToggleIcon();
+    };
+
+    function getCategoryInfo(catId) {
+      return CATEGORIES.find(c => c.id === catId || c.name === catId) || { id: catId, name: catId || 'อื่นๆ', icon: 'fa-truck' };
+    }
+
+    // เติมรายการประเภทรถทั้งหมดให้ dropdown (รองรับค่าเดิมที่อาจเก็บเป็น id หรือชื่อ)
+    function populateVehicleTypeSelect(selectEl, selectedValue = '') {
+      if (!selectEl) return;
+      const vehicleCategories = CATEGORIES.filter(c => c.id !== 'ALL');
+      const optionsHtml = vehicleCategories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`);
+      const matched = vehicleCategories.find(c => c.name === selectedValue || c.id === selectedValue);
+      const trimmed = String(selectedValue || '').trim();
+      if (trimmed && !matched) {
+        optionsHtml.push(`<option value="${escapeHtml(trimmed)}">${escapeHtml(trimmed)}</option>`);
+      }
+      selectEl.innerHTML = optionsHtml.join('');
+      selectEl.value = matched ? matched.name : (trimmed || vehicleCategories[0].name);
+    }
+
+    function renderProviderVehiclePhotoPreview(mode) {
+      const isEdit = mode === 'edit';
+      const photo = isEdit ? editVehiclePhotoData : regVehiclePhotoData;
+      const container = document.getElementById(isEdit ? 'editVehiclePhotoPreview' : 'regVehiclePhotoPreview');
+      const inputId = isEdit ? 'editVehiclePhoto' : 'regVehiclePhoto';
+      if (!container) return;
+
+      if (!photo) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      container.innerHTML = `
+        <div class="space-y-2">
+          <img src="${photo}" alt="รูปภาพรถยนต์ผู้ให้บริการ" onclick="openLightbox('${photo}')" class="h-28 w-auto max-w-full object-cover rounded-lg border border-emerald-300 mx-auto cursor-zoom-in">
+          <div class="flex items-center justify-center gap-2">
+            <button type="button" onclick="document.getElementById('${inputId}').click()" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold cursor-pointer">
+              <i class="fa-solid fa-pen mr-1"></i>เปลี่ยนรูป
+            </button>
+            <button type="button" onclick="removeProviderVehiclePhoto('${mode}')" class="px-2.5 py-1 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-[11px] font-semibold cursor-pointer">
+              <i class="fa-solid fa-trash mr-1"></i>ลบรูป
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ย่อขนาดรูปถ่ายรถเพื่อให้บันทึกใน Firestore ได้อย่างเสถียร
+    function compressVehicleImage(file, maxWidth = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพได้'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => resolve(ev.target.result);
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(ev.target.result);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleProviderVehiclePhotoChange = async function(e, mode) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressVehicleImage(file);
+        if (mode === 'edit') {
+          editVehiclePhotoData = dataUrl;
+        } else {
+          regVehiclePhotoData = dataUrl;
+        }
+        renderProviderVehiclePhotoPreview(mode);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+
+    window.removeProviderVehiclePhoto = function(mode) {
+      const isEdit = mode === 'edit';
+      if (isEdit) {
+        editVehiclePhotoData = '';
+      } else {
+        regVehiclePhotoData = '';
+      }
+      const input = document.getElementById(isEdit ? 'editVehiclePhoto' : 'regVehiclePhoto');
+      if (input) input.value = '';
+      renderProviderVehiclePhotoPreview(mode);
+    };
+
+    // สร้างเมนูหมวดหมู่ประเภทรถ 2 แถว x 4 คอลัมน์ และตัวเลือกในฟอร์มตั้งกระทู้
+    function renderCategoryMenu() {
+      const grid = document.getElementById('categoryGrid');
+      if (grid) {
+        grid.innerHTML = CATEGORIES.map(cat => {
+          const active = selectedCategory === cat.id;
+          return `
+            <button type="button" onclick="selectCategory('${cat.id}')" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer ${active ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+              <i class="fa-solid ${cat.icon}"></i>
+              <span class="truncate">${escapeHtml(cat.name)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const activeText = document.getElementById('activeCategoryText');
+      if (activeText) {
+        activeText.textContent = `แสดง: ${getCategoryInfo(selectedCategory).name}`;
+      }
+
+      const select = document.getElementById('threadCategory');
+      if (select && select.options.length === 0) {
+        select.innerHTML = CATEGORIES
+          .filter(c => c.id !== 'ALL')
+          .map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+          .join('');
+      }
+
+      const regVehicleSelect = document.getElementById('regVehicleType');
+      if (regVehicleSelect && regVehicleSelect.options.length === 0) {
+        populateVehicleTypeSelect(regVehicleSelect);
+      }
+
+      const editVehicleSelect = document.getElementById('editVehicleType');
+      if (editVehicleSelect && editVehicleSelect.options.length === 0) {
+        populateVehicleTypeSelect(editVehicleSelect);
+      }
+    }
+
+    window.selectCategory = function(catId) {
+      selectedCategory = catId;
+      renderCategoryMenu();
+      renderThreads();
+    };
+
+    function renderTopBar(connected = true) {
+      const statusArea = document.getElementById('connectionStatusArea');
+      if (!statusArea) return;
+
+      if (connected) {
+        statusArea.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="font-semibold text-emerald-300">Firebase Real-time</span>
+        `;
+      } else {
+        statusArea.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          <span class="font-semibold text-rose-300">ยังไม่ได้เชื่อมต่อ Firebase</span>
+          <button type="button" onclick="openFirebaseConfigModal()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer">ตั้งค่า Firebase</button>
+        `;
+      }
+    }
+
+    window.openFirebaseConfigModal = function() {
+      const cfg = getActiveFirebaseConfig();
+      const input = document.getElementById('firebaseConfigInput');
+      if (cfg && input) {
+        input.value = JSON.stringify(cfg, null, 2);
+      }
+      openModal('firebaseConfigModal');
+    };
+
+    function renderNavbar() {
+      const nav = document.getElementById('navbarUserArea');
+      if (!nav) return;
+
+      if (!currentUser) {
+        nav.innerHTML = `
+          <button type="button" onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">เข้าสู่ระบบ</button>
+          <button type="button" onclick="openAuthModal('register')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm cursor-pointer">สมัครสมาชิก</button>
+        `;
+        return;
+      }
+
+      const isProvider = currentUser.role === 'PROVIDER';
+      nav.innerHTML = `
+        <div class="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+          <span class="w-7 h-7 rounded-lg ${isProvider ? 'bg-emerald-600' : 'bg-blue-600'} text-white text-xs font-bold flex items-center justify-center">
+            ${escapeHtml((currentUser.name || 'U').charAt(0))}
+          </span>
+          <div class="leading-tight">
+            <div class="text-xs font-bold text-slate-800 max-w-[140px] truncate">${escapeHtml(currentUser.name)}</div>
+            <div class="text-[10px] font-semibold ${isProvider ? 'text-emerald-700' : 'text-blue-700'}">${isProvider ? 'ผู้ให้บริการรถ' : 'ผู้ใช้งานทั่วไป'}</div>
+          </div>
+        </div>
+        <button type="button" onclick="openEditProfileModal()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer">
+          <i class="fa-solid fa-user-pen mr-1"></i>แก้ไขข้อมูล
+        </button>
+        <button type="button" onclick="logoutUser()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-slate-500 text-xs sm:text-sm font-semibold cursor-pointer" title="ออกจากระบบ">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      `;
+    }
+
+    function updateTabCounts() {
+      const badgeAll = document.getElementById('badgeAllCount');
+      const badgeProp = document.getElementById('badgeProposalsCount');
+      const badgeConf = document.getElementById('badgeConfirmedCount');
+      const labelProp = document.getElementById('labelTabProposals');
+
+      if (badgeAll) badgeAll.textContent = threads.length;
+
+      let propCount = 0;
+      let confCount = 0;
+      const isProvider = currentUser && currentUser.role === 'PROVIDER';
+
+      if (labelProp) {
+        labelProp.textContent = isProvider ? 'กระทู้ที่ฉันไปเสนอราคา' : 'กระทู้ของฉันที่มีผู้เสนอราคา';
+      }
+
+      if (currentUser) {
+        if (isProvider) {
+          propCount = threads.filter(t => t.status !== 'CONFIRMED' && (t.bids || []).some(b => b.providerId === currentUser.uid)).length;
+          confCount = threads.filter(t => t.status === 'CONFIRMED' && (t.bids || []).some(b => b.id === t.confirmedBidId && b.providerId === currentUser.uid)).length;
+        } else {
+          propCount = threads.filter(t => t.status !== 'CONFIRMED' && t.authorId === currentUser.uid && (t.bids || []).length > 0).length;
+          confCount = threads.filter(t => t.status === 'CONFIRMED' && t.authorId === currentUser.uid).length;
+        }
+      }
+
+      if (badgeProp) badgeProp.textContent = propCount;
+      if (badgeConf) badgeConf.textContent = confCount;
+    }
+
+    window.switchMainTab = function(tab) {
+      currentMainTab = tab;
+      const activeCls = 'flex-1 min-w-[150px] py-2.5 px-4 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 bg-blue-600 text-white shadow-sm cursor-pointer';
+      const idleCls = 'flex-1 min-w-[150px] py-2.5 px-4 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 cursor-pointer';
+
+      const tabAll = document.getElementById('mainTabAll');
+      const tabProp = document.getElementById('mainTabProposals');
+      const tabConf = document.getElementById('mainTabConfirmed');
+      if (tabAll) tabAll.className = tab === 'ALL' ? activeCls : idleCls;
+      if (tabProp) tabProp.className = tab === 'MY_PROPOSALS' ? activeCls : idleCls;
+      if (tabConf) tabConf.className = tab === 'MY_CONFIRMED' ? activeCls : idleCls;
+
+      const filterSection = document.getElementById('filterSection');
+      if (filterSection) filterSection.classList.toggle('hidden', tab !== 'ALL');
+
+      renderThreads();
+    };
+
+    window.resetToHome = function(e) {
+      if (e) e.preventDefault();
+      selectedCategory = 'ALL';
+      const search = document.getElementById('searchInput');
+      const status = document.getElementById('statusFilter');
+      if (search) search.value = '';
+      if (status) status.value = 'ALL';
+      renderCategoryMenu();
+      window.switchMainTab('ALL');
+    };
+
+    function renderThreads() {
+      const container = document.getElementById('threadListContainer');
+      if (!container) return;
+
+      const isProvider = currentUser && currentUser.role === 'PROVIDER';
+      let list = [...threads];
+
+      if (currentMainTab === 'MY_PROPOSALS') {
+        if (!currentUser) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">กรุณาเข้าสู่ระบบเพื่อดูรายการที่รอการยืนยัน</div>`;
+          return;
+        }
+        list = isProvider
+          ? list.filter(t => t.status !== 'CONFIRMED' && (t.bids || []).some(b => b.providerId === currentUser.uid))
+          : list.filter(t => t.status !== 'CONFIRMED' && t.authorId === currentUser.uid && (t.bids || []).length > 0);
+      } else if (currentMainTab === 'MY_CONFIRMED') {
+        if (!currentUser) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">กรุณาเข้าสู่ระบบเพื่อดูงานที่ยืนยันแล้ว</div>`;
+          return;
+        }
+        list = isProvider
+          ? list.filter(t => t.status === 'CONFIRMED' && (t.bids || []).some(b => b.id === t.confirmedBidId && b.providerId === currentUser.uid))
+          : list.filter(t => t.status === 'CONFIRMED' && t.authorId === currentUser.uid);
+      } else {
+        const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+        const st = document.getElementById('statusFilter')?.value || 'ALL';
+        list = list.filter(t => {
+          const matchCat = selectedCategory === 'ALL' || t.category === selectedCategory;
+          const matchStatus = st === 'ALL' || t.status === st;
+          const matchQ = !q || [t.title, t.origin, t.destination, t.description].some(v => (v || '').toLowerCase().includes(q));
+          return matchCat && matchStatus && matchQ;
+        });
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+            <div class="text-slate-700 font-bold">ไม่พบรายการประกาศในหมวดนี้</div>
+            <button type="button" onclick="resetToHome()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold cursor-pointer">แสดงประกาศทั้งหมด</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(t => {
+        const bids = t.bids || [];
+        const cat = getCategoryInfo(t.category);
+        const isConfirmed = t.status === 'CONFIRMED';
+        const isAuthor = currentUser && currentUser.uid === t.authorId;
+        const thumb = Array.isArray(t.images) && t.images.length > 0 ? t.images[0] : '';
+        return `
+          <article onclick="openThreadDetail('${escapeHtml(t.id)}')" class="bg-white rounded-2xl border ${isConfirmed ? 'border-emerald-300' : 'border-slate-200'} p-5 shadow-sm hover:shadow-md hover:border-blue-300 transition cursor-pointer flex flex-col md:flex-row gap-4">
+            <div class="flex-1 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold"><i class="fa-solid ${cat.icon} mr-1"></i>${escapeHtml(cat.name)}</span>
+                  <span class="px-2.5 py-1 rounded-full font-bold ${isConfirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                    ${isConfirmed ? 'ยืนยันผู้ให้บริการแล้ว' : 'กำลังเปิดรับเสนอราคา'}
+                  </span>
+                </div>
+                <span class="text-slate-400">${escapeHtml(t.createdAt || '')}${t.updatedAt ? ` • แก้ไข ${escapeHtml(t.updatedAt)}` : ''}</span>
+              </div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-800">${escapeHtml(t.title)}</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <div><span class="text-slate-400 block">ต้นทาง</span><strong class="text-slate-700">${escapeHtml(t.origin)}</strong></div>
+                <div><span class="text-slate-400 block">ปลายทาง</span><strong class="text-slate-700">${escapeHtml(t.destination)}</strong></div>
+                <div><span class="text-slate-400 block">วัน-เวลา</span><strong class="text-slate-700">${escapeHtml(t.serviceDate)}</strong></div>
+              </div>
+              <p class="text-sm text-slate-600 line-clamp-2">${escapeHtml(t.description)}</p>
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-500">โดย <strong class="text-slate-700">${escapeHtml(t.authorName)}</strong></span>
+                <div class="flex items-center gap-2">
+                  ${!isConfirmed && isAuthor ? `
+                    <button type="button" onclick="event.stopPropagation(); openEditThreadModal('${escapeHtml(t.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold cursor-pointer">
+                      <i class="fa-solid fa-pen mr-1"></i>แก้ไข
+                    </button>
+                    <button type="button" onclick="event.stopPropagation(); handleDeleteThread('${escapeHtml(t.id)}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 font-semibold cursor-pointer">
+                      <i class="fa-solid fa-trash mr-1"></i>ลบ
+                    </button>
+                  ` : ''}
+                  <span class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold">${bids.length} ข้อเสนอราคา</span>
+                </div>
+              </div>
+            </div>
+            ${thumb ? `<img src="${thumb}" alt="${escapeHtml(t.title)}" class="w-full md:w-44 h-36 md:h-auto object-cover rounded-xl border border-slate-200 shrink-0">` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ดึงข้อมูลโปรไฟล์ผู้ให้บริการสำหรับแสดงในหน้าจอเสนอราคา (ใช้ค่าที่แนบมากับข้อเสนอและเติมจากโปรไฟล์ล่าสุด)
+    function resolveBidProviderMeta(bid) {
+      const profile = providersById[bid.providerId] || {};
+      return {
+        vehiclePhoto: bid.providerVehiclePhoto || profile.vehiclePhoto || '',
+        vehicleType: bid.providerVehicleType || profile.vehicleType || '',
+        serviceArea: bid.providerServiceArea || profile.serviceArea || ''
+      };
+    }
+
+    window.openThreadDetail = function(threadId) {
+      if (activeDetailThreadId !== threadId) {
+        editingBidId = null;
+      }
+      activeDetailThreadId = threadId;
+      const t = threads.find(item => item.id === threadId);
+      if (!t) return;
+
+      const idBadge = document.getElementById('detailThreadIdBadge');
+      const content = document.getElementById('threadDetailContent');
+      if (idBadge) idBadge.textContent = `#${t.id}`;
+      if (!content) return;
+
+      const bids = [...(t.bids || [])].sort((a, b) => Number(a.price) - Number(b.price));
+      const isConfirmed = t.status === 'CONFIRMED';
+      const isAuthor = currentUser && currentUser.uid === t.authorId;
+      const isProvider = currentUser && currentUser.role === 'PROVIDER';
+      const editingBid = (!isConfirmed && editingBidId)
+        ? bids.find(b => b.id === editingBidId && currentUser && b.providerId === currentUser.uid)
+        : null;
+      if (editingBidId && !editingBid) {
+        editingBidId = null;
+      }
+
+      content.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <h3 class="text-xl font-bold text-slate-900">${escapeHtml(t.title)}</h3>
+            ${!isConfirmed && isAuthor ? `
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openEditThreadModal('${escapeHtml(t.id)}')" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-pen mr-1"></i>แก้ไขกระทู้
+                </button>
+                <button type="button" onclick="handleDeleteThread('${escapeHtml(t.id)}')" class="px-3 py-1.5 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-trash mr-1"></i>ลบกระทู้
+                </button>
+              </div>
+            ` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+            <div><span class="text-slate-400 block">ต้นทาง</span><strong class="text-slate-800">${escapeHtml(t.origin)}</strong></div>
+            <div><span class="text-slate-400 block">ปลายทาง</span><strong class="text-slate-800">${escapeHtml(t.destination)}</strong></div>
+            <div><span class="text-slate-400 block">วัน-เวลา</span><strong class="text-slate-800">${escapeHtml(t.serviceDate)}</strong></div>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(t.description)}</p>
+          ${Array.isArray(t.images) && t.images.length ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${t.images.map(src => `<img src="${src}" onclick="openLightbox('${src}')" class="w-full h-24 object-cover rounded-xl border border-slate-200 cursor-zoom-in">`).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        ${!isConfirmed && isProvider ? `
+          <form onsubmit="handleSubmitBid(event, '${escapeHtml(t.id)}')" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+            <div class="text-sm font-bold text-emerald-800">${editingBid ? 'แก้ไขข้อเสนอราคาของคุณ' : 'เสนอราคารับงานนี้'}</div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+              ${currentUser.vehiclePhoto ? `
+                <img src="${currentUser.vehiclePhoto}" alt="รูปรถยนต์ของ ${escapeHtml(currentUser.name)}" onclick="openLightbox('${currentUser.vehiclePhoto}')" class="w-full sm:w-28 h-20 object-cover rounded-lg border border-emerald-200 shrink-0 cursor-zoom-in">
+              ` : `
+                <div class="w-full sm:w-28 h-20 rounded-lg border border-dashed border-slate-300 bg-slate-50 text-slate-400 text-[11px] flex flex-col items-center justify-center shrink-0">
+                  <i class="fa-solid fa-car text-base mb-1"></i>
+                  <span>ยังไม่เพิ่มรูปรถ</span>
+                </div>
+              `}
+              <div class="flex-1 min-w-0 space-y-1 text-xs">
+                <div class="font-bold text-slate-900 truncate">${escapeHtml(currentUser.name)}</div>
+                <div class="text-slate-700"><i class="fa-solid fa-truck text-emerald-600 mr-1"></i>ประเภทรถหลัก: <strong>${escapeHtml(currentUser.vehicleType || 'ยังไม่ระบุ')}</strong></div>
+                <div class="text-slate-700"><i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i>พื้นที่ให้บริการ: <strong>${escapeHtml(currentUser.serviceArea || 'ยังไม่ระบุ')}</strong></div>
+                <div class="text-slate-600"><i class="fa-solid fa-phone text-emerald-600 mr-1"></i>เบอร์ติดต่อ (แสดงเมื่อยืนยันราคา): ${escapeHtml(currentUser.phone || '-')}</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="number" id="bidPriceInput" min="1" required value="${editingBid ? escapeHtml(editingBid.price) : ''}" placeholder="ราคา (บาท)" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
+              <input type="text" id="bidVehicleInput" required value="${escapeHtml(editingBid ? (editingBid.vehicleDetail || '') : (currentUser.vehicleType || ''))}" placeholder="ประเภทรถที่ใช้" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
+            </div>
+            <textarea id="bidNoteInput" rows="2" required placeholder="รายละเอียดเพิ่มเติม..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">${editingBid ? escapeHtml(editingBid.note || '') : ''}</textarea>
+            <div class="flex justify-end gap-2">
+              ${editingBid ? `<button type="button" onclick="cancelEditBid('${escapeHtml(t.id)}')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold cursor-pointer">ยกเลิก</button>` : ''}
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">${editingBid ? 'บันทึกการแก้ไข' : 'ส่งข้อเสนอราคา'}</button>
+            </div>
+          </form>
+        ` : ''}
+
+        <div class="space-y-3">
+          <div class="text-sm font-bold text-slate-800">ข้อเสนอราคา (${bids.length})</div>
+          ${bids.length === 0 ? `<div class="text-xs text-slate-500 bg-slate-50 p-4 rounded-xl text-center">ยังไม่มีข้อเสนอราคา</div>` : bids.map(b => {
+            const accepted = b.id === t.confirmedBidId;
+            const isBidOwner = currentUser && b.providerId === currentUser.uid;
+            const providerMeta = resolveBidProviderMeta(b);
+            return `
+              <div class="p-4 rounded-xl border ${accepted ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-start gap-3 flex-1 min-w-0">
+                  ${providerMeta.vehiclePhoto ? `
+                    <img src="${providerMeta.vehiclePhoto}" alt="รูปรถยนต์ของ ${escapeHtml(b.providerName)}" onclick="openLightbox('${providerMeta.vehiclePhoto}')" class="w-full sm:w-28 h-24 sm:h-20 object-cover rounded-xl border border-slate-200 shrink-0 cursor-zoom-in" title="คลิกเพื่อขยายดูรูปรถยนต์">
+                  ` : `
+                    <div class="w-full sm:w-28 h-20 rounded-xl border border-dashed border-slate-200 bg-slate-50 text-slate-400 text-[11px] flex flex-col items-center justify-center shrink-0">
+                      <i class="fa-solid fa-truck text-base mb-1"></i>
+                      <span>ไม่มีรูปรถ</span>
+                    </div>
+                  `}
+                  <div class="space-y-1 text-xs min-w-0">
+                    <div class="font-bold text-sm text-slate-800">${escapeHtml(b.providerName)} ${accepted ? '<span class="text-emerald-700">(ยืนยันแล้ว)</span>' : ''}</div>
+                    <div class="text-slate-500">${escapeHtml(b.vehicleDetail || providerMeta.vehicleType || '')} • ${escapeHtml(b.createdAt || '')}${b.updatedAt ? ` • แก้ไข ${escapeHtml(b.updatedAt)}` : ''}</div>
+                    ${(providerMeta.vehicleType || providerMeta.serviceArea) ? `
+                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+                        ${providerMeta.vehicleType ? `<span><i class="fa-solid fa-id-badge text-emerald-600 mr-1"></i>รถหลัก: ${escapeHtml(providerMeta.vehicleType)}</span>` : ''}
+                        ${providerMeta.serviceArea ? `<span><i class="fa-solid fa-location-dot text-blue-600 mr-1"></i>พื้นที่: ${escapeHtml(providerMeta.serviceArea)}</span>` : ''}
+                      </div>
+                    ` : ''}
+                    <div class="text-slate-700">${escapeHtml(b.note || '')}</div>
+                    ${accepted ? `<div class="font-bold text-emerald-700">โทร: ${escapeHtml(b.providerPhone || '-')} / ผู้ว่าจ้าง: ${escapeHtml(t.authorPhone || '-')}</div>` : ''}
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <div class="text-lg font-bold text-blue-700 mr-1">฿${Number(b.price).toLocaleString()}</div>
+                  ${!isConfirmed && isBidOwner ? `
+                    <button type="button" onclick="startEditBid('${escapeHtml(t.id)}', '${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
+                      <i class="fa-solid fa-pen mr-1"></i>แก้ไข
+                    </button>
+                    <button type="button" onclick="handleDeleteBid('${escapeHtml(t.id)}', '${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">
+                      <i class="fa-solid fa-trash mr-1"></i>ลบ
+                    </button>
+                  ` : ''}
+                  ${!isConfirmed && isAuthor ? `<button type="button" onclick="promptConfirmBid('${escapeHtml(t.id)}', '${escapeHtml(b.id)}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">ยืนยันราคา</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      openModal('threadDetailModal');
+    };
+
+    window.startEditBid = function(threadId, bidId) {
+      editingBidId = bidId;
+      window.openThreadDetail(threadId);
+      document.getElementById('bidPriceInput')?.focus();
+    };
+
+    window.cancelEditBid = function(threadId) {
+      editingBidId = null;
+      window.openThreadDetail(threadId);
+    };
+
+    window.handleDeleteBid = async function(threadId, bidId) {
+      if (!currentUser || !db) return;
+      const t = threads.find(item => item.id === threadId);
+      if (!t || t.status === 'CONFIRMED') return;
+      const target = (t.bids || []).find(b => b.id === bidId && b.providerId === currentUser.uid);
+      if (!target) return;
+
+      const confirmed = await showAppConfirm(
+        'ลบข้อเสนอราคา?',
+        `ต้องการลบข้อเสนอราคา ฿${Number(target.price).toLocaleString()} ของคุณใช่หรือไม่`,
+        'ลบข้อเสนอราคา'
+      );
+      if (!confirmed) return;
+
+      const nextBids = (t.bids || []).filter(b => !(b.id === bidId && b.providerId === currentUser.uid));
+      try {
+        await updateDoc(doc(db, 'threads', threadId), { bids: nextBids });
+        if (editingBidId === bidId) editingBidId = null;
+        showToast('ลบข้อเสนอราคาเรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast('ลบข้อเสนอราคาไม่สำเร็จ: ' + err.message, 'error');
+      }
+    };
+
+    window.handleSubmitBid = async function(e, threadId) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'PROVIDER' || !db) return;
+      const t = threads.find(item => item.id === threadId);
+      if (!t || t.status === 'CONFIRMED') return;
+
+      const vehicleDetail = document.getElementById('bidVehicleInput').value.trim();
+      const price = Number(document.getElementById('bidPriceInput').value);
+      const note = document.getElementById('bidNoteInput').value.trim();
+      const providerSnapshot = {
+        providerName: currentUser.name,
+        providerPhone: currentUser.phone || '-',
+        providerVehicleType: currentUser.vehicleType || '',
+        providerServiceArea: currentUser.serviceArea || '',
+        providerVehiclePhoto: currentUser.vehiclePhoto || ''
+      };
+
+      let nextBids;
+      const isEditing = Boolean(editingBidId);
+      if (isEditing) {
+        nextBids = (t.bids || []).map(b => {
+          if (b.id === editingBidId && b.providerId === currentUser.uid) {
+            return {
+              ...b,
+              ...providerSnapshot,
+              vehicleDetail,
+              price,
+              note,
+              updatedAt: new Date().toLocaleString('th-TH')
+            };
+          }
+          return b;
+        });
+      } else {
+        const newBid = {
+          id: 'BID-' + Date.now(),
+          providerId: currentUser.uid,
+          ...providerSnapshot,
+          vehicleDetail,
+          price,
+          note,
+          createdAt: new Date().toLocaleString('th-TH')
+        };
+        nextBids = [...(t.bids || []), newBid];
+      }
+
+      try {
+        await updateDoc(doc(db, 'threads', threadId), { bids: nextBids });
+        editingBidId = null;
+        showToast(isEditing ? 'แก้ไขข้อเสนอราคาเรียบร้อยแล้ว' : 'ส่งข้อเสนอราคาเรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast((isEditing ? 'แก้ไขข้อเสนอราคาไม่สำเร็จ: ' : 'ส่งข้อเสนอราคาไม่สำเร็จ: ') + err.message, 'error');
+      }
+    };
+
+    window.promptConfirmBid = function(threadId, bidId) {
+      const t = threads.find(item => item.id === threadId);
+      const b = t && (t.bids || []).find(item => item.id === bidId);
+      if (!t || !b || !db) return;
+
+      const textEl = document.getElementById('confirmBidText');
+      const okBtn = document.getElementById('confirmBidOkBtn');
+      if (textEl) {
+        textEl.innerHTML = `ยืนยันราคา <strong>฿${Number(b.price).toLocaleString()}</strong> จาก <strong>${escapeHtml(b.providerName)}</strong>?`;
+      }
+      if (okBtn) {
+        okBtn.onclick = async () => {
+          try {
+            await updateDoc(doc(db, 'threads', threadId), {
+              status: 'CONFIRMED',
+              confirmedBidId: bidId,
+              confirmedAt: new Date().toLocaleString('th-TH')
+            });
+            window.closeModal('confirmBidModal');
+            showToast('ยืนยันผู้ให้บริการเรียบร้อยแล้ว', 'success');
+          } catch (err) {
+            showToast('ยืนยันราคาไม่สำเร็จ: ' + err.message, 'error');
+          }
+        };
+      }
+      openModal('confirmBidModal');
+    };
+
+    window.openAuthModal = function(tab = 'login') {
+      regVehiclePhotoData = '';
+      const regPhotoInput = document.getElementById('regVehiclePhoto');
+      if (regPhotoInput) regPhotoInput.value = '';
+      renderProviderVehiclePhotoPreview('register');
+      populateVehicleTypeSelect(document.getElementById('regVehicleType'));
+      window.switchAuthTab(tab);
+      openModal('authModal');
+    };
+
+    window.switchAuthTab = function(tab) {
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const tabLogin = document.getElementById('tabLoginBtn');
+      const tabReg = document.getElementById('tabRegisterBtn');
+      const isLogin = tab === 'login';
+      if (loginForm) loginForm.classList.toggle('hidden', !isLogin);
+      if (registerForm) registerForm.classList.toggle('hidden', isLogin);
+      if (tabLogin) tabLogin.className = isLogin ? 'py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40 cursor-pointer' : 'py-3 text-slate-500 hover:text-slate-700 cursor-pointer';
+      if (tabReg) tabReg.className = !isLogin ? 'py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40 cursor-pointer' : 'py-3 text-slate-500 hover:text-slate-700 cursor-pointer';
+    };
+
+    window.togglePasswordVisibility = function(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn?.querySelector('i');
+      if (!input || !icon) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      icon.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+    };
+
+    window.toggleProviderFields = function() {
+      const role = document.querySelector('input[name="regRole"]:checked')?.value;
+      document.getElementById('providerExtraFields')?.classList.toggle('hidden', role !== 'PROVIDER');
+    };
+
+    window.toggleEditProviderFields = function() {
+      const role = document.querySelector('input[name="editRole"]:checked')?.value;
+      document.getElementById('editProviderExtraFields')?.classList.toggle('hidden', role !== 'PROVIDER');
+    };
+
+    window.handleLogin = async function(e) {
+      e.preventDefault();
+      if (!auth) {
+        showToast('ยังไม่ได้เชื่อมต่อ Firebase', 'error');
+        return;
+      }
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        window.closeModal('authModal');
+        showToast('เข้าสู่ระบบสำเร็จ', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+
+    window.handleRegister = async function(e) {
+      e.preventDefault();
+      if (!auth || !db) {
+        showToast('ยังไม่ได้เชื่อมต่อ Firebase', 'error');
+        return;
+      }
+      const role = document.querySelector('input[name="regRole"]:checked')?.value || 'CUSTOMER';
+      const profile = {
+        name: document.getElementById('regName').value.trim(),
+        phone: document.getElementById('regPhone').value.trim(),
+        email: document.getElementById('regEmail').value.trim(),
+        role,
+        vehicleType: role === 'PROVIDER' ? (document.getElementById('regVehicleType')?.value || '') : '',
+        serviceArea: role === 'PROVIDER' ? (document.getElementById('regServiceArea')?.value.trim() || '') : '',
+        vehiclePhoto: role === 'PROVIDER' ? regVehiclePhotoData : ''
+      };
+      const password = document.getElementById('regPassword').value;
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, profile.email, password);
+        await setDoc(doc(db, 'users', cred.user.uid), profile);
+        currentUser = { uid: cred.user.uid, ...profile };
+        regVehiclePhotoData = '';
+        renderProviderVehiclePhotoPreview('register');
+        window.closeModal('authModal');
+        renderNavbar();
+        updateTabCounts();
+        showToast('สมัครสมาชิกสำเร็จ', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+
+    window.openEditProfileModal = function() {
+      if (!currentUser) return;
+      document.getElementById('editEmail').value = currentUser.email || '';
+      document.getElementById('editName').value = currentUser.name || '';
+      document.getElementById('editPhone').value = currentUser.phone || '';
+      populateVehicleTypeSelect(document.getElementById('editVehicleType'), currentUser.vehicleType || '');
+      document.getElementById('editServiceArea').value = currentUser.serviceArea || '';
+      editVehiclePhotoData = currentUser.vehiclePhoto || '';
+      const editPhotoInput = document.getElementById('editVehiclePhoto');
+      if (editPhotoInput) editPhotoInput.value = '';
+      renderProviderVehiclePhotoPreview('edit');
+      const radio = document.querySelector(`input[name="editRole"][value="${currentUser.role || 'CUSTOMER'}"]`);
+      if (radio) radio.checked = true;
+      window.toggleEditProviderFields();
+      openModal('editProfileModal');
+    };
+
+    window.handleUpdateProfile = async function(e) {
+      e.preventDefault();
+      if (!currentUser || !db) return;
+      const role = document.querySelector('input[name="editRole"]:checked')?.value || 'CUSTOMER';
+      const updated = {
+        ...currentUser,
+        role,
+        name: document.getElementById('editName').value.trim(),
+        phone: document.getElementById('editPhone').value.trim(),
+        vehicleType: role === 'PROVIDER' ? (document.getElementById('editVehicleType').value || '') : '',
+        serviceArea: role === 'PROVIDER' ? document.getElementById('editServiceArea').value.trim() : '',
+        vehiclePhoto: role === 'PROVIDER' ? editVehiclePhotoData : ''
+      };
+      try {
+        await setDoc(doc(db, 'users', currentUser.uid), updated, { merge: true });
+        currentUser = updated;
+        renderNavbar();
+        updateTabCounts();
+        renderThreads();
+        window.closeModal('editProfileModal');
+        showToast('บันทึกข้อมูลสมาชิกแล้ว', 'success');
+      } catch (err) {
+        showToast('บันทึกข้อมูลไม่สำเร็จ: ' + err.message, 'error');
+      }
+    };
+
+    window.logoutUser = async function() {
+      if (auth) {
+        await signOut(auth);
+      }
+      currentUser = null;
+      renderNavbar();
+      updateTabCounts();
+      renderThreads();
+      showToast('ออกจากระบบแล้ว', 'info');
+    };
+
+    function renderThreadImagePreviews() {
+      const grid = document.getElementById('imagePreviewGrid');
+      if (!grid) return;
+      grid.innerHTML = selectedImagesBase64.map((src, idx) => `
+        <div class="relative">
+          <img src="${src}" class="w-full h-16 object-cover rounded-lg border border-slate-200">
+          <button type="button" onclick="removeSelectedThreadImage(${idx})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center cursor-pointer" title="ลบรูปนี้">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.removeSelectedThreadImage = function(index) {
+      selectedImagesBase64.splice(index, 1);
+      renderThreadImagePreviews();
+    };
+
+    window.handleOpenNewThreadModal = function() {
+      if (!currentUser) {
+        window.openAuthModal('login');
+        showToast('กรุณาเข้าสู่ระบบก่อนตั้งกระทู้', 'info');
+        return;
+      }
+      editingThreadId = null;
+      const modalTitle = document.getElementById('threadModalTitle');
+      const submitBtn = document.getElementById('createThreadSubmitBtn');
+      if (modalTitle) modalTitle.textContent = 'ตั้งกระทู้ประกาศหาบริการยานพาหนะ';
+      if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> โพสต์ประกาศทันที';
+
+      document.getElementById('threadTitle').value = '';
+      document.getElementById('threadServiceDate').value = '';
+      document.getElementById('threadOrigin').value = '';
+      document.getElementById('threadDestination').value = '';
+      document.getElementById('threadDescription').value = '';
+      const fileInput = document.getElementById('threadImages');
+      if (fileInput) fileInput.value = '';
+      selectedImagesBase64 = [];
+      selectedImageFiles = [];
+      renderThreadImagePreviews();
+      openModal('newThreadModal');
+    };
+
+    window.openEditThreadModal = function(threadId) {
+      if (!currentUser) return;
+      const t = threads.find(item => item.id === threadId);
+      if (!t || t.authorId !== currentUser.uid || t.status === 'CONFIRMED') return;
+
+      editingThreadId = threadId;
+      const modalTitle = document.getElementById('threadModalTitle');
+      const submitBtn = document.getElementById('createThreadSubmitBtn');
+      if (modalTitle) modalTitle.textContent = 'แก้ไขกระทู้ประกาศหาบริการ';
+      if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกการแก้ไข';
+
+      document.getElementById('threadTitle').value = t.title || '';
+      document.getElementById('threadCategory').value = t.category || 'PICKUP';
+      document.getElementById('threadServiceDate').value = t.serviceDate || '';
+      document.getElementById('threadOrigin').value = t.origin || '';
+      document.getElementById('threadDestination').value = t.destination || '';
+      document.getElementById('threadDescription').value = t.description || '';
+      const fileInput = document.getElementById('threadImages');
+      if (fileInput) fileInput.value = '';
+      selectedImagesBase64 = Array.isArray(t.images) ? [...t.images] : [];
+      selectedImageFiles = [];
+      renderThreadImagePreviews();
+      openModal('newThreadModal');
+    };
+
+    window.handleDeleteThread = async function(threadId) {
+      if (!currentUser || !db) return;
+      const t = threads.find(item => item.id === threadId);
+      if (!t || t.authorId !== currentUser.uid || t.status === 'CONFIRMED') return;
+
+      const confirmed = await showAppConfirm(
+        'ลบกระทู้ประกาศ?',
+        `ต้องการลบกระทู้ "${t.title}" ใช่หรือไม่\nการลบนี้ไม่สามารถย้อนกลับได้`,
+        'ลบกระทู้'
+      );
+      if (!confirmed) return;
+
+      try {
+        await deleteDoc(doc(db, 'threads', threadId));
+        if (activeDetailThreadId === threadId) {
+          window.closeModal('threadDetailModal');
+        }
+        showToast('ลบกระทู้เรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast('ลบกระทู้ไม่สำเร็จ: ' + err.message, 'error');
+      }
+    };
+
+    window.previewSelectedImages = function(e) {
+      const files = Array.from(e.target.files || []).slice(0, 4);
+      selectedImageFiles = files;
+      selectedImagesBase64 = [];
+      renderThreadImagePreviews();
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          selectedImagesBase64.push(ev.target.result);
+          renderThreadImagePreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+    };
+
+    window.handleCreateThread = async function(e) {
+      e.preventDefault();
+      if (!currentUser || !db) return;
+      const fields = {
+        title: document.getElementById('threadTitle').value.trim(),
+        category: document.getElementById('threadCategory').value,
+        serviceDate: document.getElementById('threadServiceDate').value.trim(),
+        origin: document.getElementById('threadOrigin').value.trim(),
+        destination: document.getElementById('threadDestination').value.trim(),
+        description: document.getElementById('threadDescription').value.trim(),
+        images: [...selectedImagesBase64]
+      };
+
+      const isEditing = Boolean(editingThreadId);
+      try {
+        if (isEditing) {
+          await updateDoc(doc(db, 'threads', editingThreadId), {
+            ...fields,
+            updatedAt: new Date().toLocaleString('th-TH')
+          });
+        } else {
+          await addDoc(collection(db, 'threads'), {
+            ...fields,
+            authorId: currentUser.uid,
+            authorName: currentUser.name,
+            authorPhone: currentUser.phone || '-',
+            createdAt: new Date().toLocaleString('th-TH'),
+            timestamp: Date.now(),
+            status: 'OPEN',
+            confirmedBidId: null,
+            bids: []
+          });
+        }
+        e.target.reset();
+        editingThreadId = null;
+        selectedImagesBase64 = [];
+        selectedImageFiles = [];
+        renderThreadImagePreviews();
+        window.closeModal('newThreadModal');
+        showToast(isEditing ? 'แก้ไขกระทู้เรียบร้อยแล้ว' : 'โพสต์ประกาศเรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast((isEditing ? 'แก้ไขกระทู้ไม่สำเร็จ: ' : 'โพสต์ประกาศไม่สำเร็จ: ') + err.message, 'error');
+      }
+    };
+
+    function initProviderCarousel(customVehicles = []) {
+      const track = document.getElementById('providerCarouselTrack');
+      const dotsContainer = document.getElementById('providerCarouselDots');
+      if (!track || !dotsContainer) return;
+
+      carouselItems = customVehicles.length > 0 ? customVehicles : DEFAULT_PROVIDER_SHOWCASE;
+      const reversedItems = [...carouselItems].reverse();
+
+      track.innerHTML = reversedItems.map(item => `
+        <div onclick="openLightbox('${item.image}')" class="w-full shrink-0 h-44 relative cursor-zoom-in group">
+          <img src="${item.image}" alt="${escapeHtml(item.vehicle)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/25 to-transparent"></div>
+          <div class="absolute bottom-7 left-3 right-3 text-left">
+            <div class="text-xs font-bold text-white truncate">${escapeHtml(item.vehicle)}</div>
+            <div class="text-[11px] text-sky-200 truncate"><i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>${escapeHtml(item.name)} • ${escapeHtml(item.area)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      dotsContainer.innerHTML = carouselItems.map((_, idx) => `
+        <button type="button" onclick="goToProviderSlide(${idx})" aria-label="ดูรูปรถคันที่ ${idx + 1}" class="h-2 rounded-full transition-all duration-300 cursor-pointer ${idx === 0 ? 'w-5 bg-amber-400' : 'w-2 bg-white/50 hover:bg-white/80'}"></button>
+      `).join('');
+
+      currentSlideIndex = 0;
+      updateCarouselTransform(false);
+      startProviderCarousel();
+    }
+
+    function updateCarouselTransform(animate = true) {
+      const track = document.getElementById('providerCarouselTrack');
+      const dotsContainer = document.getElementById('providerCarouselDots');
+      if (!track || !dotsContainer || carouselItems.length === 0) return;
+
+      const trackPosition = (carouselItems.length - 1) - currentSlideIndex;
+      track.style.transition = animate ? 'transform 500ms ease-out' : 'none';
+      track.style.transform = `translateX(-${trackPosition * 100}%)`;
+
+      Array.from(dotsContainer.children).forEach((dot, idx) => {
+        dot.className = idx === currentSlideIndex
+          ? 'h-2 w-5 rounded-full bg-amber-400 transition-all duration-300 cursor-pointer'
+          : 'h-2 w-2 rounded-full bg-white/50 hover:bg-white/80 transition-all duration-300 cursor-pointer';
+      });
+    }
+
+    window.goToProviderSlide = function(index) {
+      currentSlideIndex = index;
+      updateCarouselTransform(true);
+      startProviderCarousel();
+    };
+
+    function startProviderCarousel() {
+      stopProviderCarousel();
+      carouselTimer = setInterval(() => {
+        if (carouselItems.length <= 1) return;
+        currentSlideIndex = (currentSlideIndex + 1) % carouselItems.length;
+        updateCarouselTransform(true);
+      }, 3500);
+    }
+
+    function stopProviderCarousel() {
+      if (carouselTimer) {
+        clearInterval(carouselTimer);
+        carouselTimer = null;
+      }
+    }
+
+    window.pauseProviderCarousel = stopProviderCarousel;
+    window.resumeProviderCarousel = startProviderCarousel;
+
+    function getActiveFirebaseConfig() {
+      if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) {
+        return DEFAULT_FIREBASE_CONFIG;
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem('thaimove_firebase_config'));
+        return saved && saved.apiKey ? saved : null;
+      } catch {
+        return null;
+      }
+    }
+
+    window.saveFirebaseConfigFromUI = function(e) {
+      e.preventDefault();
+      let raw = document.getElementById('firebaseConfigInput').value.trim();
+      try {
+        const firstBrace = raw.indexOf('{');
+        const lastBrace = raw.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace !== -1) {
+          raw = raw.substring(firstBrace, lastBrace + 1);
+        }
+        const parsed = Function('"use strict";return (' + raw + ')')();
+        if (!parsed || !parsed.apiKey) throw new Error('ไม่พบ apiKey ใน Config');
+        localStorage.setItem('thaimove_firebase_config', JSON.stringify(parsed));
+        window.location.reload();
+      } catch (err) {
+        showToast('รูปแบบ Firebase Config ไม่ถูกต้อง: ' + err.message, 'error');
+      }
+    };
+
+    window.clearSavedFirebaseConfig = function() {
+      localStorage.removeItem('thaimove_firebase_config');
+      window.location.reload();
+    };
+
+    function updateMemberStatsUI(customers, providers) {
+      const custEl = document.getElementById('statCustomers');
+      const provEl = document.getElementById('statProviders');
+      const totalEl = document.getElementById('statTotalMembers');
+      if (custEl) custEl.textContent = customers;
+      if (provEl) provEl.textContent = providers;
+      if (totalEl) totalEl.textContent = customers + providers;
+    }
+
+    function startFirebasePresenceTracking() {
+      if (!db) return;
+      const presenceRef = doc(db, 'presence', sessionPresenceId);
+
+      const pingPresence = async () => {
+        try {
+          if (!currentUser) {
+            await deleteDoc(presenceRef).catch(() => {});
+            return;
+          }
+          await setDoc(presenceRef, {
+            lastSeen: Date.now(),
+            uid: currentUser.uid
+          });
+        } catch {}
+      };
+
+      pingPresence();
+      if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+      presenceHeartbeatTimer = setInterval(pingPresence, 30000);
+
+      window.addEventListener('beforeunload', () => {
+        deleteDoc(presenceRef).catch(() => {});
+      });
+
+      onSnapshot(collection(db, 'presence'), (snapshot) => {
+        const now = Date.now();
+        const onlineMemberIds = new Set();
+        snapshot.forEach((d) => {
+          const data = d.data();
+          if (data.uid && data.uid !== 'guest' && data.lastSeen && (now - data.lastSeen) < 90000) {
+            onlineMemberIds.add(data.uid);
+          }
+        });
+        const onlineEl = document.getElementById('statOnlineCount');
+        if (onlineEl) onlineEl.textContent = onlineMemberIds.size;
+      }, () => {
+        const onlineEl = document.getElementById('statOnlineCount');
+        if (onlineEl) onlineEl.textContent = currentUser ? 1 : 0;
+      });
+    }
+
+    function setupFirebaseListeners() {
+      renderTopBar(true);
+
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          const snap = await getDoc(doc(db, 'users', user.uid));
+          currentUser = snap.exists()
+            ? { uid: user.uid, ...snap.data() }
+            : { uid: user.uid, name: user.email.split('@')[0], email: user.email, role: 'CUSTOMER', phone: '-' };
+        } else {
+          currentUser = null;
+        }
+        renderNavbar();
+        updateTabCounts();
+        renderThreads();
+        startFirebasePresenceTracking();
+      });
+
+      const q = query(collection(db, 'threads'), orderBy('timestamp', 'desc'));
+      onSnapshot(q, (snapshot) => {
+        threads = snapshot.docs.map(d => ({ id: d.id, ...d.data(), bids: d.data().bids || [] }));
+        updateTabCounts();
+        renderThreads();
+        if (activeDetailThreadId) {
+          if (threads.some(item => item.id === activeDetailThreadId)) {
+            window.openThreadDetail(activeDetailThreadId);
+          } else {
+            window.closeModal('threadDetailModal');
+          }
+        }
+      }, (err) => {
+        showToast('ไม่สามารถโหลดกระทู้จาก Firebase: ' + err.message, 'error');
+      });
+
+      onSnapshot(collection(db, 'users'), (snapshot) => {
+        let custCount = 0;
+        let provCount = 0;
+        const realVehicles = [];
+        const nextProvidersById = {};
+
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (data.role === 'PROVIDER') {
+            provCount++;
+            nextProvidersById[docSnap.id] = {
+              name: data.name || '',
+              vehicleType: data.vehicleType || '',
+              serviceArea: data.serviceArea || '',
+              vehiclePhoto: data.vehiclePhoto || ''
+            };
+            if (data.vehiclePhoto && String(data.vehiclePhoto).trim() !== '') {
+              realVehicles.push({
+                name: data.name || 'ผู้ให้บริการรถรับจ้าง',
+                vehicle: data.vehicleType || 'บริการยานพาหนะ',
+                area: data.serviceArea || 'ให้บริการทั่วไทย',
+                image: data.vehiclePhoto
+              });
+            }
+          } else {
+            custCount++;
+          }
+        });
+
+        providersById = nextProvidersById;
+        updateMemberStatsUI(custCount, provCount);
+        initProviderCarousel(realVehicles);
+        if (activeDetailThreadId && threads.some(item => item.id === activeDetailThreadId)) {
+          window.openThreadDetail(activeDetailThreadId);
+        }
+      }, () => {
+        updateMemberStatsUI(0, 0);
+        initProviderCarousel([]);
+      });
+    }
+
+    function initApp() {
+      syncThemeToggleIcon();
+      renderCategoryMenu();
+      initProviderCarousel();
+
+      const fbConfig = getActiveFirebaseConfig();
+      if (!fbConfig) {
+        renderTopBar(false);
+        renderNavbar();
+        updateTabCounts();
+        renderThreads();
+        return;
+      }
+
+      try {
+        const app = initializeApp(fbConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        storage = getStorage(app);
+        setupFirebaseListeners();
+      } catch (err) {
+        renderTopBar(false);
+        renderNavbar();
+        updateTabCounts();
+        renderThreads();
+        showToast('เชื่อมต่อ Firebase ไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
