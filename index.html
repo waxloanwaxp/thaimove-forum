@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ผู้ช่วย AI ส่วนตัว</title>
+  <meta name="description" content="ผู้ช่วย AI ส่วนตัวใบหน้าขยับได้ สื่อสารภาษาไทยแบบเรียลไทม์ พร้อมโหมดนาฬิกาพักจอสำหรับมือถือ" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ผู้ช่วย AI" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23000000'/%3E%3Crect x='40' y='52' width='32' height='42' rx='16' fill='%2300e5ff'/%3E%3Crect x='120' y='52' width='32' height='42' rx='16' fill='%2300e5ff'/%3E%3Cpath d='M68 126 Q96 148 124 126' fill='none' stroke='%2300e5ff' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23000000'/%3E%3Crect x='40' y='52' width='32' height='42' rx='16' fill='%2300e5ff'/%3E%3Crect x='120' y='52' width='32' height='42' rx='16' fill='%2300e5ff'/%3E%3Cpath d='M68 126 Q96 148 124 126' fill='none' stroke='%2300e5ff' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="pwa-manifest" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%E0%B8%9C%E0%B8%B9%E0%B9%89%E0%B8%8A%E0%B9%88%E0%B8%A7%E0%B8%A2%20AI%20%E0%B8%AA%E0%B9%88%E0%B8%A7%E0%B8%99%E0%B8%95%E0%B8%B1%E0%B8%A7%22%2C%22short_name%22%3A%22%E0%B8%9C%E0%B8%B9%E0%B9%89%E0%B8%8A%E0%B9%88%E0%B8%A7%E0%B8%A2%20AI%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%7D" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #111318;
+      --surface-elevated: #1a1e26;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --ink: #f3f5f8;
+      --muted: #8b95a5;
+      --face-color: #00e5ff;
+      --face-glow: rgba(0, 229, 255, 0.22);
+      --danger: #ff4d6d;
+      --success: #00e676;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Main full-screen shell */
+    .app-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 44%, var(--face-glow) 0%, rgba(0, 0, 0, 0) 58%), var(--bg);
+      transition: background 0.5s ease;
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-4) var(--space-2);
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      z-index: 10;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      backdrop-filter: blur(8px);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .status-dot.connected {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .status-dot.connecting {
+      background: #ffab00;
+      box-shadow: 0 0 8px #ffab00;
+      animation: pulse-dot 1s infinite;
+    }
+
+    .status-dot.error {
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn:focus-visible,
+    .mic-btn:focus-visible,
+    .chip-btn:focus-visible,
+    .btn:focus-visible {
+      outline: 2px solid var(--face-color);
+      outline-offset: 2px;
+    }
+
+    .icon-btn.active {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--face-color);
+      color: var(--face-color);
+    }
+
+    /* Center face stage */
+    .face-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .face-wrapper {
+      width: min(88vw, 460px);
+      max-height: 46vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: float-idle 4.2s ease-in-out infinite;
+    }
+
+    @keyframes float-idle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    #robot-face {
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .face-fill {
+      fill: var(--face-color);
+      transition: fill 0.35s ease;
+    }
+
+    .face-stroke {
+      stroke: var(--face-color);
+      transition: stroke 0.35s ease;
+    }
+
+    .eye-group {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .listen-ring {
+      fill: none;
+      stroke: var(--face-color);
+      stroke-width: 2;
+      opacity: 0;
+      transform-origin: 180px 115px;
+      pointer-events: none;
+    }
+
+    .state-listening .listen-ring {
+      animation: listen-wave 1.8s ease-out infinite;
+    }
+
+    @keyframes listen-wave {
+      0% { opacity: 0.55; transform: scale(0.88); }
+      100% { opacity: 0; transform: scale(1.25); }
+    }
+
+    .think-dots {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .state-thinking .think-dots {
+      opacity: 1;
+    }
+
+    .think-dot {
+      fill: var(--face-color);
+      animation: bounce-dot 1.2s ease-in-out infinite;
+    }
+    .think-dot:nth-child(2) { animation-delay: 0.2s; }
+    .think-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce-dot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-7px); opacity: 1; }
+    }
+
+    .cheek {
+      fill: #ff6b9d;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .state-happy .cheek {
+      opacity: 0.32;
+    }
+
+    /* Subtitle / live message */
+    .subtitle-area {
+      margin-top: var(--space-4);
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 var(--space-4);
+    }
+
+    .subtitle-text {
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--ink);
+      opacity: 0.92;
+      margin: 0;
+    }
+
+    .subtitle-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .error-banner {
+      display: none;
+      margin-top: var(--space-2);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 77, 109, 0.14);
+      border: 1px solid rgba(255, 77, 109, 0.35);
+      color: #ff9eb0;
+      font-size: 13px;
+      max-width: 480px;
+      text-align: center;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* Bottom dock */
+    .bottom-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom));
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      z-index: 10;
+    }
+
+    /* Collapsible test panel */
+    .test-panel {
+      display: none;
+      width: 100%;
+      background: rgba(17, 19, 24, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      backdrop-filter: blur(12px);
+      gap: var(--space-3);
+      flex-direction: column;
+    }
+
+    .test-panel.open {
+      display: flex;
+    }
+
+    .test-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .test-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      min-width: 76px;
+    }
+
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .chip-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .chip-btn.active {
+      border-color: var(--face-color);
+      color: var(--face-color);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .chip-spotify:hover { border-color: #1db954; color: #1db954; }
+    .chip-youtube:hover { border-color: #ff4444; color: #ff6b6b; }
+    .chip-netflix:hover { border-color: #e50914; color: #ff5252; }
+
+    /* Primary mic button */
+    .mic-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-4);
+    }
+
+    .mic-btn {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid var(--face-color);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--face-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 24px var(--face-glow);
+      transition: transform 0.18s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .mic-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: scale(1.04);
+    }
+
+    .mic-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mic-btn.live {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 0 28px rgba(255, 77, 109, 0.45);
+    }
+
+    .mic-btn svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    /* Settings modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: var(--space-6);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .close-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--face-color);
+    }
+
+    .env-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .env-box strong {
+      color: var(--ink);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      margin-top: var(--space-1);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: opacity 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--face-color);
+      color: #000000;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Standby Clock Overlay (OLED-friendly) */
+    .standby-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      cursor: pointer;
+    }
+
+    .standby-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .standby-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-3);
+      transition: transform 2s ease;
+    }
+
+    .standby-time {
+      font-size: clamp(64px, 18vw, 132px);
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--face-color);
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 28px var(--face-glow);
+    }
+
+    .standby-date {
+      font-size: clamp(15px, 3.6vw, 20px);
+      font-weight: 400;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .standby-hint {
+      margin-top: var(--space-4);
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.36);
+    }
+
+    @media (min-width: 640px) {
+      .top-bar {
+        padding: var(--space-6) var(--space-6) var(--space-2);
+      }
+      .subtitle-text {
+        font-size: 18px;
+      }
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+  <div class="app-shell state-idle" id="app-shell">
+    <!-- Top Status & Controls -->
+    <header class="top-bar">
+      <div class="status-pill" aria-live="polite">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-label">พร้อมใช้งาน</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="install-pwa-btn" style="display:none;" aria-label="ติดตั้งเป็นแอปบนหน้าจอหลัก">
+          ติดตั้งแอป
+        </button>
+        <button type="button" class="icon-btn" id="toggle-test-btn" aria-expanded="false" aria-controls="test-panel">
+          ทดสอบ
+        </button>
+        <button type="button" class="icon-btn" id="open-settings-btn" aria-label="ตั้งค่า API Key">
+          ตั้งค่า API
+        </button>
+      </div>
+    </header>
+
+    <!-- Animated SVG Face -->
+    <main class="face-stage" id="face-stage" title="แตะเพื่อเริ่มหรือหยุดคุย">
+      <div class="face-wrapper">
+        <svg id="robot-face" viewBox="0 0 360 240" role="img" aria-label="ใบหน้าผู้ช่วย AI">
+          <defs>
+            <filter id="neon-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="4.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Listening pulse ring -->
+          <ellipse class="listen-ring" cx="180" cy="115" rx="145" ry="96" />
+
+          <!-- Thinking dots -->
+          <g class="think-dots" filter="url(#neon-glow)">
+            <circle class="think-dot" cx="272" cy="36" r="5" />
+            <circle class="think-dot" cx="290" cy="30" r="6" />
+            <circle class="think-dot" cx="310" cy="24" r="7" />
+          </g>
+
+          <!-- Rosy cheeks (shown on happy) -->
+          <ellipse class="cheek" cx="72" cy="144" rx="22" ry="11" />
+          <ellipse class="cheek" cx="288" cy="144" rx="22" ry="11" />
+
+          <!-- Left Eye -->
+          <g id="eye-left-group" class="eye-group" filter="url(#neon-glow)">
+            <!-- Normal / Listening / Thinking / Sleepy eye shape -->
+            <rect id="eye-left-rect" class="face-fill" x="78" y="62" width="56" height="68" rx="28" />
+            <!-- Specular highlight -->
+            <circle id="eye-left-shine" cx="96" cy="82" r="8" fill="#ffffff" opacity="0.55" />
+            <!-- Happy curved eye (^), hidden unless happy -->
+            <path id="eye-left-happy" class="face-stroke" d="M 78 106 Q 106 62 134 106" fill="none" stroke-width="14" stroke-linecap="round" opacity="0" />
+            <!-- Eyelid for sleepy -->
+            <rect id="eye-left-lid" x="74" y="56" width="64" height="0" fill="#000000" />
+          </g>
+
+          <!-- Right Eye -->
+          <g id="eye-right-group" class="eye-group" filter="url(#neon-glow)">
+            <rect id="eye-right-rect" class="face-fill" x="226" y="62" width="56" height="68" rx="28" />
+            <circle id="eye-right-shine" cx="244" cy="82" r="8" fill="#ffffff" opacity="0.55" />
+            <path id="eye-right-happy" class="face-stroke" d="M 226 106 Q 254 62 282 106" fill="none" stroke-width="14" stroke-linecap="round" opacity="0" />
+            <rect id="eye-right-lid" x="222" y="56" width="64" height="0" fill="#000000" />
+          </g>
+
+          <!-- Mouth (morphs dynamically for smile + lip-sync) -->
+          <g id="mouth-group" filter="url(#neon-glow)">
+            <path id="mouth-stroke" class="face-stroke" d="M 144 166 Q 180 186 216 166" fill="none" stroke-width="11" stroke-linecap="round" />
+            <path id="mouth-open" class="face-fill" d="M 146 166 Q 180 166 214 166 Q 180 166 146 166 Z" opacity="0" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="subtitle-area">
+        <p class="subtitle-text" id="subtitle-text">สวัสดีครับ แตะปุ่มไมค์เพื่อคุยกันได้เลย</p>
+        <p class="subtitle-sub" id="subtitle-sub">โหมดทดสอบพร้อมใช้งาน • ใส่ Gemini API Key เพื่อคุยเสียงจริง</p>
+        <div class="error-banner" id="error-banner" role="alert"></div>
+      </div>
+    </main>
+
+    <!-- Bottom Controls & Test Strip -->
+    <footer class="bottom-dock">
+      <section class="test-panel" id="test-panel" aria-label="แผงทดสอบใบหน้าและคำสั่ง">
+        <div class="test-row">
+          <span class="test-label">อารมณ์</span>
+          <button type="button" class="chip-btn active" data-emotion="idle">ปกติ</button>
+          <button type="button" class="chip-btn" data-emotion="happy">ดีใจ</button>
+          <button type="button" class="chip-btn" data-emotion="listening">กำลังฟัง</button>
+          <button type="button" class="chip-btn" data-emotion="thinking">กำลังคิด</button>
+          <button type="button" class="chip-btn" data-emotion="sleepy">ง่วงนอน</button>
+          <button type="button" class="chip-btn" id="demo-speak-btn">ทดสอบขยับปาก</button>
+          <button type="button" class="chip-btn" id="standby-now-btn">นาฬิกาพักจอ</button>
+        </div>
+        <div class="test-row">
+          <span class="test-label">สั่งเปิดแอป</span>
+          <button type="button" class="chip-btn chip-spotify" data-open-app="spotify" data-query="เพลงชิลๆ ฟังสบาย">Spotify</button>
+          <button type="button" class="chip-btn chip-youtube" data-open-app="youtube" data-query="lofi hip hop">YouTube</button>
+          <button type="button" class="chip-btn chip-netflix" data-open-app="netflix" data-query="ซีรีส์แนะนำ">Netflix</button>
+        </div>
+      </section>
+
+      <div class="mic-controls">
+        <button type="button" class="mic-btn" id="mic-btn" aria-label="เชื่อมต่อและเริ่มคุยด้วยเสียง">
+          <!-- Mic icon -->
+          <svg id="mic-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+          <!-- Stop icon -->
+          <svg id="mic-icon-off" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+            <rect x="6" y="6" width="12" height="12" rx="3"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settings-title">ตั้งค่า Gemini Live API</h2>
+        <button type="button" class="close-btn" id="close-settings-btn" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="api-key-input">Gemini API Key</label>
+        <input type="password" id="api-key-input" class="text-input" placeholder="AIza..." autocomplete="off" />
+        <p class="field-hint">เก็บไว้เฉพาะในเครื่องนี้ เพื่อเชื่อมต่อเสียงภาษาไทยแบบเรียลไทม์ผ่าน WebSocket</p>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="model-input">โมเดลเสียง (Live API)</label>
+        <input type="text" id="model-input" class="text-input" value="models/gemini-3.8-live" />
+        <p class="field-hint">ค่าเริ่มต้น: models/gemini-3.8-live (รองรับเสียง 16kHz เข้า / 24kHz ออก และสั่งเปิดแอป)</p>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="standby-timeout-select">โหมดนาฬิกาพักจออัตโนมัติ (Standby Clock)</label>
+        <select id="standby-timeout-select" class="text-input">
+          <option value="0">ปิด</option>
+          <option value="30">หลังไม่มีการใช้งาน 30 วินาที</option>
+          <option value="60" selected>หลังไม่มีการใช้งาน 1 นาที</option>
+          <option value="180">หลังไม่มีการใช้งาน 3 นาที</option>
+          <option value="300">หลังไม่มีการใช้งาน 5 นาที</option>
+        </select>
+        <p class="field-hint">เปลี่ยนเป็นนาฬิกาพื้นดำสนิทพร้อมขยับตำแหน่งเล็กน้อยทุกนาทีเพื่อช่วยถนอมจอ OLED</p>
+      </div>
+
+      <div class="env-box" id="env-status">
+        กำลังตรวจสอบสภาพแวดล้อม...
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancel-settings-btn">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" id="save-settings-btn">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standby Clock Overlay -->
+  <div class="standby-overlay" id="standby-overlay" role="button" tabindex="0" aria-label="โหมดนาฬิกาพักจอ แตะเพื่อปลุกผู้ช่วย">
+    <div class="standby-content" id="standby-content">
+      <div class="standby-time" id="standby-time">00:00</div>
+      <p class="standby-date" id="standby-date"></p>
+      <span class="standby-hint">แตะหน้าจอเพื่อปลุกผู้ช่วย</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. State & Configuration
+      // ============================================================
+      const STORAGE_KEY_API = 'ai_assistant_gemini_key';
+      const STORAGE_KEY_MODEL = 'ai_assistant_gemini_model';
+      const STORAGE_KEY_STANDBY = 'ai_assistant_standby_sec';
+      const DEFAULT_MODEL = 'models/gemini-3.8-live';
+      const DEFAULT_STANDBY_SEC = 60;
+
+      const EMOTION_THEMES = {
+        idle:      { color: '#00e5ff', glow: 'rgba(0, 229, 255, 0.22)', label: 'ปกติ' },
+        happy:     { color: '#00e676', glow: 'rgba(0, 230, 118, 0.24)', label: 'ดีใจ' },
+        listening: { color: '#ff4081', glow: 'rgba(255, 64, 129, 0.24)', label: 'กำลังฟัง' },
+        thinking:  { color: '#ffab00', glow: 'rgba(255, 171, 0, 0.22)', label: 'กำลังคิด' },
+        sleepy:    { color: '#b388ff', glow: 'rgba(179, 136, 255, 0.18)', label: 'ง่วงนอน' }
+      };
+
+      let currentEmotion = 'idle';
+      let isBlinking = false;
+      let blinkTimer = null;
+
+      // Mouth lip-sync smoothing
+      let targetMouthVol = 0;
+      let currentMouthVol = 0;
+      let isDemoSpeaking = false;
+      let demoSpeakEndTime = 0;
+
+      // Live API WebSocket & Audio state
+      let ws = null;
+      let isLive = false;
+      let audioCtx = null;
+      let micStream = null;
+      let micSource = null;
+      let micProcessor = null;
+      let analyser = null;
+      let analyserData = null;
+      let nextPlayTime = 0;
+      let activeAudioSources = [];
+
+      // ============================================================
+      // 2. DOM References
+      // ============================================================
+      const appShell = document.getElementById('app-shell');
+      const statusDot = document.getElementById('status-dot');
+      const statusLabel = document.getElementById('status-label');
+      const subtitleText = document.getElementById('subtitle-text');
+      const subtitleSub = document.getElementById('subtitle-sub');
+      const errorBanner = document.getElementById('error-banner');
+
+      const eyeLGroup = document.getElementById('eye-left-group');
+      const eyeRGroup = document.getElementById('eye-right-group');
+      const eyeLRect = document.getElementById('eye-left-rect');
+      const eyeRRect = document.getElementById('eye-right-rect');
+      const eyeLShine = document.getElementById('eye-left-shine');
+      const eyeRShine = document.getElementById('eye-right-shine');
+      const eyeLHappy = document.getElementById('eye-left-happy');
+      const eyeRHappy = document.getElementById('eye-right-happy');
+      const eyeLLid = document.getElementById('eye-left-lid');
+      const eyeRLid = document.getElementById('eye-right-lid');
+      const mouthStroke = document.getElementById('mouth-stroke');
+      const mouthOpen = document.getElementById('mouth-open');
+
+      const micBtn = document.getElementById('mic-btn');
+      const micIconOn = document.getElementById('mic-icon-on');
+      const micIconOff = document.getElementById('mic-icon-off');
+      const faceStage = document.getElementById('face-stage');
+
+      const installPwaBtn = document.getElementById('install-pwa-btn');
+      const toggleTestBtn = document.getElementById('toggle-test-btn');
+      const testPanel = document.getElementById('test-panel');
+      const demoSpeakBtn = document.getElementById('demo-speak-btn');
+      const standbyNowBtn = document.getElementById('standby-now-btn');
+
+      const settingsModal = document.getElementById('settings-modal');
+      const openSettingsBtn = document.getElementById('open-settings-btn');
+      const closeSettingsBtn = document.getElementById('close-settings-btn');
+      const cancelSettingsBtn = document.getElementById('cancel-settings-btn');
+      const saveSettingsBtn = document.getElementById('save-settings-btn');
+      const apiKeyInput = document.getElementById('api-key-input');
+      const modelInput = document.getElementById('model-input');
+      const standbyTimeoutSelect = document.getElementById('standby-timeout-select');
+      const envStatus = document.getElementById('env-status');
+
+      const standbyOverlay = document.getElementById('standby-overlay');
+      const standbyContent = document.getElementById('standby-content');
+      const standbyTimeEl = document.getElementById('standby-time');
+      const standbyDateEl = document.getElementById('standby-date');
+
+      // ============================================================
+      // 3. Safe Storage Helpers
+      // ============================================================
+      function loadSetting(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveSetting(key, value) {
+        try {
+          if (value) {
+            window.localStorage.setItem(key, value);
+          } else {
+            window.localStorage.removeItem(key);
+          }
+        } catch (e) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      // ============================================================
+      // 4. UI Status & Error Helpers
+      // ============================================================
+      function setConnectionStatus(state, text) {
+        statusDot.className = 'status-dot' + (state ? ' ' + state : '');
+        statusLabel.textContent = text;
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          errorBanner.classList.remove('visible');
+          errorBanner.textContent = '';
+          return;
+        }
+        errorBanner.textContent = msg;
+        errorBanner.classList.add('visible');
+      }
+
+      function setSubtitle(main, sub) {
+        if (typeof main === 'string') subtitleText.textContent = main;
+        if (typeof sub === 'string') subtitleSub.textContent = sub;
+      }
+
+      // ============================================================
+      // 5. Animated SVG Face Controller
+      // ============================================================
+      function setEmotion(emotion) {
+        if (!EMOTION_THEMES[emotion]) emotion = 'idle';
+        currentEmotion = emotion;
+
+        const theme = EMOTION_THEMES[emotion];
+        document.documentElement.style.setProperty('--face-color', theme.color);
+        document.documentElement.style.setProperty('--face-glow', theme.glow);
+
+        appShell.className = 'app-shell state-' + emotion;
+
+        // Highlight active chip in test panel
+        document.querySelectorAll('[data-emotion]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.emotion === emotion);
+        });
+
+        applyEyePose();
+        renderMouth(currentMouthVol);
+      }
+
+      function applyEyePose() {
+        const isHappy = currentEmotion === 'happy';
+        const isListening = currentEmotion === 'listening';
+        const isThinking = currentEmotion === 'thinking';
+        const isSleepy = currentEmotion === 'sleepy';
+
+        // Toggle happy arc vs rounded rect eyes
+        eyeLHappy.setAttribute('opacity', isHappy ? '1' : '0');
+        eyeRHappy.setAttribute('opacity', isHappy ? '1' : '0');
+        eyeLRect.setAttribute('opacity', isHappy ? '0' : '1');
+        eyeRRect.setAttribute('opacity', isHappy ? '0' : '1');
+        eyeLShine.setAttribute('opacity', isHappy || isBlinking ? '0' : '0.55');
+        eyeRShine.setAttribute('opacity', isHappy || isBlinking ? '0' : '0.55');
+
+        if (isHappy) {
+          eyeLGroup.style.transform = 'translateY(-3px) scale(1.04)';
+          eyeRGroup.style.transform = 'translateY(-3px) scale(1.04)';
+          eyeLLid.setAttribute('height', '0');
+          eyeRLid.setAttribute('height', '0');
+          return;
+        }
+
+        if (isBlinking) {
+          eyeLRect.setAttribute('height', '8');
+          eyeLRect.setAttribute('y', '96');
+          eyeRRect.setAttribute('height', '8');
+          eyeRRect.setAttribute('y', '96');
+          eyeLLid.setAttribute('height', '0');
+          eyeRLid.setAttribute('height', '0');
+          return;
+        }
+
+        // Open eye geometry
+        const baseH = isListening ? 76 : 68;
+        const baseY = isListening ? 58 : 62;
+        eyeLRect.setAttribute('height', String(baseH));
+        eyeLRect.setAttribute('y', String(baseY));
+        eyeRRect.setAttribute('height', String(baseH));
+        eyeRRect.setAttribute('y', String(baseY));
+
+        if (isThinking) {
+          eyeLGroup.style.transform = 'translate(8px, -8px) scaleY(0.84)';
+          eyeRGroup.style.transform = 'translate(10px, -10px) scale(1.05)';
+          eyeLLid.setAttribute('height', '0');
+          eyeRLid.setAttribute('height', '0');
+        } else if (isSleepy) {
+          eyeLGroup.style.transform = 'translateY(4px)';
+          eyeRGroup.style.transform = 'translateY(4px)';
+          eyeLLid.setAttribute('height', '36');
+          eyeRLid.setAttribute('height', '36');
+        } else if (isListening) {
+          eyeLGroup.style.transform = 'scale(1.06)';
+          eyeRGroup.style.transform = 'scale(1.06)';
+          eyeLLid.setAttribute('height', '0');
+          eyeRLid.setAttribute('height', '0');
+        } else {
+          eyeLGroup.style.transform = 'translate(0, 0) scale(1)';
+          eyeRGroup.style.transform = 'translate(0, 0) scale(1)';
+          eyeLLid.setAttribute('height', '0');
+          eyeRLid.setAttribute('height', '0');
+        }
+      }
+
+      function scheduleBlink() {
+        const delay = currentEmotion === 'sleepy'
+          ? 2400 + Math.random() * 1800
+          : 3000 + Math.random() * 2600;
+
+        blinkTimer = setTimeout(() => {
+          if (currentEmotion !== 'happy') {
+            isBlinking = true;
+            applyEyePose();
+            setTimeout(() => {
+              isBlinking = false;
+              applyEyePose();
+              scheduleBlink();
+            }, currentEmotion === 'sleepy' ? 240 : 140);
+          } else {
+            scheduleBlink();
+          }
+        }, delay);
+      }
+
+      // Exposed function for external/audio lip-sync (volume: 0.0 to 1.0)
+      function updateMouth(volume) {
+        targetMouthVol = Math.max(0, Math.min(1, Number(volume) || 0));
+      }
+      window.updateMouth = updateMouth;
+      window.setEmotion = setEmotion;
+
+      function renderMouth(vol) {
+        if (vol > 0.04) {
+          // Talking mouth: open rounded speaking shape
+          mouthStroke.setAttribute('opacity', '0');
+          mouthOpen.setAttribute('opacity', '1');
+
+          const halfW = 24 + vol * 20;
+          const topY = 162 - vol * 6;
+          const botY = 172 + vol * 36;
+          const leftX = 180 - halfW;
+          const rightX = 180 + halfW;
+          const topCtrlY = topY - vol * 4;
+          const botCtrlY = botY + vol * 14;
+
+          const d = `M ${leftX.toFixed(1)} ${topY.toFixed(1)} `
+            + `Q 180 ${topCtrlY.toFixed(1)} ${rightX.toFixed(1)} ${topY.toFixed(1)} `
+            + `Q ${rightX.toFixed(1)} ${botY.toFixed(1)} 180 ${botCtrlY.toFixed(1)} `
+            + `Q ${leftX.toFixed(1)} ${botY.toFixed(1)} ${leftX.toFixed(1)} ${topY.toFixed(1)} Z`;
+          mouthOpen.setAttribute('d', d);
+        } else {
+          // Resting expression mouth
+          mouthOpen.setAttribute('opacity', '0');
+          mouthStroke.setAttribute('opacity', '1');
+
+          if (currentEmotion === 'happy') {
+            mouthStroke.setAttribute('d', 'M 134 162 Q 180 198 226 162');
+          } else if (currentEmotion === 'thinking') {
+            mouthStroke.setAttribute('d', 'M 156 172 Q 180 166 204 174');
+          } else if (currentEmotion === 'sleepy') {
+            mouthStroke.setAttribute('d', 'M 164 174 Q 180 179 196 174');
+          } else if (currentEmotion === 'listening') {
+            mouthStroke.setAttribute('d', 'M 154 168 Q 180 180 206 168');
+          } else {
+            mouthStroke.setAttribute('d', 'M 144 166 Q 180 186 216 166');
+          }
+        }
+      }
+
+      // 60fps animation loop for smooth audio-reactive lip-sync
+      function animationLoop(now) {
+        if (isLive && analyser && analyserData && activeAudioSources.length > 0) {
+          analyser.getByteTimeDomainData(analyserData);
+          let sumSq = 0;
+          for (let i = 0; i < analyserData.length; i++) {
+            const norm = (analyserData[i] - 128) / 128;
+            sumSq += norm * norm;
+          }
+          const rms = Math.sqrt(sumSq / analyserData.length);
+          targetMouthVol = Math.min(1, rms * 3.8);
+        } else if (isDemoSpeaking) {
+          if (now < demoSpeakEndTime) {
+            // Smooth syllabic wave for demo mode
+            const t = now / 1000;
+            const wave = Math.abs(Math.sin(t * 14)) * 0.65 + Math.abs(Math.sin(t * 23)) * 0.35;
+            targetMouthVol = wave * 0.85;
+          } else {
+            isDemoSpeaking = false;
+            targetMouthVol = 0;
+            setEmotion('idle');
+            setSubtitle('สวัสดีครับ แตะปุ่มไมค์เพื่อคุยกันได้เลย', 'พร้อมรับคำสั่งภาษาไทย');
+          }
+        } else if (isLive) {
+          targetMouthVol = 0;
+        }
+
+        // Smooth interpolation
+        currentMouthVol += (targetMouthVol - currentMouthVol) * 0.35;
+        if (currentMouthVol < 0.005) currentMouthVol = 0;
+        renderMouth(currentMouthVol);
+
+        requestAnimationFrame(animationLoop);
+      }
+
+      // ============================================================
+      // 6. Open App Bridge (Android Intent + Web Fallback)
+      // ============================================================
+      const APP_LABELS = {
+        spotify: 'Spotify',
+        youtube: 'YouTube',
+        netflix: 'Netflix'
+      };
+
+      function openExternalApp(appName, query) {
+        const app = String(appName || '').toLowerCase().trim();
+        const q = String(query || '').trim();
+        const label = APP_LABELS[app] || appName;
+
+        setEmotion('happy');
+        setSubtitle(
+          `กำลังเปิด ${label}${q ? ': ' + q : ''}`,
+          window.AndroidBridge ? 'ส่งคำสั่งผ่าน Android Intent แล้ว' : 'โหมดเบราว์เซอร์ (เปิดลิงก์เว็บแทน)'
+        );
+
+        // 1. Native Android WebView bridge (from MainActivity.kt)
+        if (window.AndroidBridge && typeof window.AndroidBridge.openApp === 'function') {
+          try {
+            window.AndroidBridge.openApp(app, q);
+            return { ok: true, mode: 'android_intent', app, query: q };
+          } catch (err) {
+            showError('ไม่สามารถเรียก AndroidBridge ได้: ' + err.message);
+          }
+        }
+
+        // 2. Web fallback for browser testing
+        const encoded = encodeURIComponent(q);
+        const webUrls = {
+          spotify: `about:invalid#zPythonSafez`,
+          youtube: `about:invalid#zPythonSafez`,
+          netflix: `about:invalid#zPythonSafez`
+        };
+
+        if (webUrls[app]) {
+          window.open(webUrls[app], '_blank', 'noopener');
+          return { ok: true, mode: 'web_fallback', app, query: q };
+        }
+        return { ok: false, error: 'ไม่รู้จักแอป: ' + app };
+      }
+
+      // ============================================================
+      // 7. Audio PCM Encoding / Decoding Helpers
+      // ============================================================
+      function downsampleBuffer(buffer, inputRate, outputRate) {
+        if (outputRate === inputRate) return buffer;
+        const ratio = inputRate / outputRate;
+        const newLen = Math.round(buffer.length / ratio);
+        const result = new Float32Array(newLen);
+        let offsetResult = 0;
+        let offsetBuffer = 0;
+        while (offsetResult < result.length) {
+          const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
+          let accum = 0;
+          let count = 0;
+          for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) {
+            accum += buffer[i];
+            count++;
+          }
+          result[offsetResult] = count > 0 ? accum / count : 0;
+          offsetResult++;
+          offsetBuffer = nextOffsetBuffer;
+        }
+        return result;
+      }
+
+      function floatTo16BitPCM(float32Array) {
+        const buffer = new ArrayBuffer(float32Array.length * 2);
+        const view = new DataView(buffer);
+        for (let i = 0; i < float32Array.length; i++) {
+          const s = Math.max(-1, Math.min(1, float32Array[i]));
+          view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        }
+        return new Uint8Array(buffer);
+      }
+
+      function uint8ToBase64(bytes) {
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      function base64ToInt16Array(base64) {
+        const binary = atob(base64);
+        const len = binary.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new Int16Array(bytes.buffer);
+      }
+
+      function stopAllPlayback() {
+        activeAudioSources.forEach((src) => {
+          try { src.stop(); } catch (e) {}
+        });
+        activeAudioSources = [];
+        if (audioCtx) {
+          nextPlayTime = audioCtx.currentTime;
+        }
+        targetMouthVol = 0;
+      }
+
+      function enqueuePcm24kAudio(base64Pcm) {
+        if (!audioCtx || !analyser) return;
+        const int16 = base64ToInt16Array(base64Pcm);
+        if (int16.length === 0) return;
+
+        const float32 = new Float32Array(int16.length);
+        for (let i = 0; i < int16.length; i++) {
+          float32[i] = int16[i] / 32768;
+        }
+
+        const audioBuffer = audioCtx.createBuffer(1, float32.length, 24000);
+        audioBuffer.copyToChannel(float32, 0);
+
+        const source = audioCtx.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(analyser);
+
+        const now = audioCtx.currentTime;
+        const startAt = Math.max(now + 0.02, nextPlayTime);
+        source.start(startAt);
+        nextPlayTime = startAt + audioBuffer.duration;
+
+        activeAudioSources.push(source);
+        source.onended = () => {
+          activeAudioSources = activeAudioSources.filter((s) => s !== source);
+          if (activeAudioSources.length === 0 && isLive && currentEmotion !== 'happy') {
+            setEmotion('listening');
+          }
+        };
+      }
+
+      // ============================================================
+      // 8. Gemini Live API WebSocket Session
+      // ============================================================
+      async function startLiveSession() {
+        showError('');
+        exitStandbyMode();
+        clearTimeout(standbyIdleTimer);
+        const apiKey = loadSetting(STORAGE_KEY_API, '').trim();
+        const modelName = loadSetting(STORAGE_KEY_MODEL, DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+
+        if (!apiKey) {
+          openSettings();
+          showError('กรุณาใส่ Gemini API Key ก่อนเริ่มคุยด้วยเสียง หรือกด "ทดสอบ" เพื่อลองเล่นหน้าจอ');
+          return;
+        }
+
+        setConnectionStatus('connecting', 'กำลังเชื่อมต่อ...');
+        setEmotion('thinking');
+        setSubtitle('กำลังเชื่อมต่อ Gemini Live...', 'ขออนุญาตใช้ไมโครโฟน');
+
+        try {
+          // Initialize AudioContext on user gesture
+          const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioCtxClass();
+          if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+          }
+
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.5;
+          analyser.connect(audioCtx.destination);
+          analyserData = new Uint8Array(analyser.fftSize);
+          nextPlayTime = audioCtx.currentTime;
+
+          // Request microphone access
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              channelCount: 1,
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
+
+          // Open WebSocket to Gemini Live API (BidiGenerateContent)
+          const wsUrl = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='
+            + encodeURIComponent(apiKey);
+
+          ws = new WebSocket(wsUrl);
+
+          ws.onopen = () => {
+            const setupPayload = {
+              setup: {
+                model: modelName.startsWith('models/') ? modelName : 'models/' + modelName,
+                generationConfig: {
+                  responseModalities: ['AUDIO']
+                },
+                systemInstruction: {
+                  parts: [{
+                    text: 'คุณคือผู้ช่วย AI ส่วนตัวที่น่ารัก เป็นกันเอง พูดคุยภาษาไทยอย่างเป็นธรรมชาติ กระชับ และสุภาพ '
+                      + 'เมื่อผู้ใช้สั่งเปิดเพลง วิดีโอ หรือหนังใน Spotify, YouTube หรือ Netflix ให้เรียกใช้ฟังก์ชัน open_app ทันทีพร้อมคำค้นหา '
+                      + 'และสามารถเรียกใช้ฟังก์ชัน set_emotion เพื่อเปลี่ยนสีหน้า (idle, happy, thinking, sleepy) ให้เข้ากับอารมณ์ของบทสนทนาได้'
+                  }]
+                },
+                tools: [{
+                  functionDeclarations: [
+                    {
+                      name: 'open_app',
+                      description: 'เปิดแอปเพลงหรือวิดีโอบนมือถือ Android ตามคำสั่งผู้ใช้ เช่น Spotify, YouTube หรือ Netflix',
+                      parameters: {
+                        type: 'OBJECT',
+                        properties: {
+                          app_name: {
+                            type: 'STRING',
+                            enum: ['spotify', 'youtube', 'netflix'],
+                            description: 'ชื่อแอปที่ต้องการเปิด'
+                          },
+                          query: {
+                            type: 'STRING',
+                            description: 'ชื่อเพลง ศิลปิน คลิป หรือหนังที่ต้องการค้นหา'
+                          }
+                        },
+                        required: ['app_name']
+                      }
+                    },
+                    {
+                      name: 'set_emotion',
+                      description: 'เปลี่ยนอารมณ์ใบหน้าของผู้ช่วย AI ให้ตรงกับบทสนทนา',
+                      parameters: {
+                        type: 'OBJECT',
+                        properties: {
+                          emotion: {
+                            type: 'STRING',
+                            enum: ['idle', 'happy', 'thinking', 'sleepy'],
+                            description: 'อารมณ์ที่ต้องการแสดงบนหน้าจอ'
+                          }
+                        },
+                        required: ['emotion']
+                      }
+                    }
+                  ]
+                }]
+              }
+            };
+            ws.send(JSON.stringify(setupPayload));
+          };
+
+          ws.onmessage = async (event) => {
+            let textData = event.data;
+            if (textData instanceof Blob) {
+              textData = await textData.text();
+            }
+            let msg;
+            try {
+              msg = JSON.parse(textData);
+            } catch (e) {
+              return;
+            }
+
+            // Setup completed -> start streaming microphone PCM 16kHz
+            if (msg.setupComplete) {
+              isLive = true;
+              updateMicButtonUI(true);
+              setConnectionStatus('connected', 'เชื่อมต่อแล้ว');
+              setEmotion('listening');
+              setSubtitle('กำลังฟังอยู่ครับ พูดภาษาไทยได้เลย', 'ลองพูดว่า "เปิดเพลงชิลๆ ใน Spotify"');
+              startMicStreaming();
+              return;
+            }
+
+            // Server interrupted (user spoke over AI)
+            if (msg.serverContent && msg.serverContent.interrupted) {
+              stopAllPlayback();
+              setEmotion('listening');
+              return;
+            }
+
+            // Audio / text response parts from Gemini
+            if (msg.serverContent && msg.serverContent.modelTurn && Array.isArray(msg.serverContent.modelTurn.parts)) {
+              for (const part of msg.serverContent.modelTurn.parts) {
+                if (part.inlineData && part.inlineData.data && String(part.inlineData.mimeType || '').startsWith('audio/pcm')) {
+                  enqueuePcm24kAudio(part.inlineData.data);
+                }
+                if (part.text) {
+                  setSubtitle(part.text, 'กำลังตอบกลับ...');
+                }
+              }
+            }
+
+            // Tool calls (open_app / set_emotion)
+            if (msg.toolCall && Array.isArray(msg.toolCall.functionCalls)) {
+              const responses = [];
+              for (const call of msg.toolCall.functionCalls) {
+                const args = call.args || {};
+                let result = { status: 'ok' };
+
+                if (call.name === 'open_app') {
+                  result = openExternalApp(args.app_name, args.query || '');
+                } else if (call.name === 'set_emotion') {
+                  setEmotion(args.emotion || 'idle');
+                  result = { status: 'ok', emotion: args.emotion };
+                }
+
+                responses.push({
+                  id: call.id,
+                  name: call.name,
+                  response: { result }
+                });
+              }
+
+              if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                  toolResponse: { functionResponses: responses }
+                }));
+              }
+            }
+          };
+
+          ws.onerror = () => {
+            showError('เชื่อมต่อ Gemini Live ไม่สำเร็จ กรุณาตรวจสอบ API Key และอินเทอร์เน็ต');
+            setConnectionStatus('error', 'เชื่อมต่อไม่สำเร็จ');
+          };
+
+          ws.onclose = (ev) => {
+            const wasLive = isLive;
+            stopLiveSession();
+            if (ev.code !== 1000 && !wasLive) {
+              showError(`การเชื่อมต่อถูกปิด (รหัส ${ev.code}) กรุณาตรวจสอบ API Key หรือชื่อโมเดล`);
+            }
+          };
+        } catch (err) {
+          stopLiveSession();
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            showError('ไม่ได้รับสิทธิ์ใช้ไมโครโฟน กรุณาอนุญาตการใช้ไมโครโฟนก่อนครับ');
+          } else {
+            showError('เกิดข้อผิดพลาด: ' + (err && err.message ? err.message : String(err)));
+          }
+          setConnectionStatus('error', 'ผิดพลาด');
+        }
+      }
+
+      function startMicStreaming() {
+        if (!audioCtx || !micStream) return;
+        micSource = audioCtx.createMediaStreamSource(micStream);
+        // ScriptProcessorNode works reliably across older Android WebViews (Android 8+)
+        micProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
+
+        micProcessor.onaudioprocess = (e) => {
+          if (!isLive || !ws || ws.readyState !== WebSocket.OPEN) return;
+          const inputData = e.inputBuffer.getChannelData(0);
+          const downsampled = downsampleBuffer(inputData, audioCtx.sampleRate, 16000);
+          const pcmBytes = floatTo16BitPCM(downsampled);
+          const base64Audio = uint8ToBase64(pcmBytes);
+
+          ws.send(JSON.stringify({
+            realtimeInput: {
+              mediaChunks: [{
+                mimeType: 'audio/pcm;rate=16000',
+                data: base64Audio
+              }]
+            }
+          }));
+        };
+
+        micSource.connect(micProcessor);
+        // Connect to destination with zero gain to keep processor running without echo
+        const silentGain = audioCtx.createGain();
+        silentGain.gain.value = 0;
+        micProcessor.connect(silentGain);
+        silentGain.connect(audioCtx.destination);
+      }
+
+      function stopLiveSession() {
+        isLive = false;
+        updateMicButtonUI(false);
+        stopAllPlayback();
+
+        if (micProcessor) {
+          try { micProcessor.disconnect(); } catch (e) {}
+          micProcessor.onaudioprocess = null;
+          micProcessor = null;
+        }
+        if (micSource) {
+          try { micSource.disconnect(); } catch (e) {}
+          micSource = null;
+        }
+        if (micStream) {
+          micStream.getTracks().forEach((t) => t.stop());
+          micStream = null;
+        }
+        if (ws) {
+          try {
+            ws.onclose = null;
+            ws.onerror = null;
+            ws.onmessage = null;
+            if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
+              ws.close(1000);
+            }
+          } catch (e) {}
+          ws = null;
+        }
+        if (audioCtx) {
+          try { audioCtx.close(); } catch (e) {}
+          audioCtx = null;
+          analyser = null;
+          analyserData = null;
+        }
+
+        setConnectionStatus('', 'พร้อมใช้งาน');
+        setEmotion('idle');
+        setSubtitle('แตะปุ่มไมค์เพื่อเริ่มคุยใหม่ได้เลยครับ', 'พร้อมรับคำสั่งภาษาไทย');
+        resetStandbyTimer();
+      }
+
+      function updateMicButtonUI(live) {
+        micBtn.classList.toggle('live', live);
+        micIconOn.style.display = live ? 'none' : 'block';
+        micIconOff.style.display = live ? 'block' : 'none';
+        micBtn.setAttribute('aria-label', live ? 'หยุดการสนทนา' : 'เชื่อมต่อและเริ่มคุยด้วยเสียง');
+      }
+
+      // ============================================================
+      // 9. Demo Speaking Simulation (Works Offline / No API Key)
+      // ============================================================
+      function runDemoSpeech() {
+        if (isLive) return;
+        showError('');
+        const phrase = 'สวัสดีครับ ผมพร้อมช่วยเปิดเพลง Spotify YouTube และ Netflix ให้คุณแล้วครับ';
+        setEmotion('happy');
+        setSubtitle(phrase, 'กำลังจำลองการขยับปากตามเสียงพูด');
+        isDemoSpeaking = true;
+        demoSpeakEndTime = performance.now() + 3400;
+
+        // Also try native Thai SpeechSynthesis if available in browser
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(phrase);
+            utter.lang = 'th-TH';
+            utter.rate = 1.05;
+            utter.onend = () => {
+              demoSpeakEndTime = performance.now();
+            };
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {
+          // Visual lip-sync continues smoothly even without TTS
+        }
+      }
+
+      // ============================================================
+      // 10. Standby Clock Mode (OLED-friendly)
+      // ============================================================
+      let isStandby = false;
+      let standbyIdleTimer = null;
+      let standbyClockInterval = null;
+      let lastShiftMinute = -1;
+
+      function getStandbyTimeoutSec() {
+        const raw = Number(loadSetting(STORAGE_KEY_STANDBY, String(DEFAULT_STANDBY_SEC)));
+        return Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_STANDBY_SEC;
+      }
+
+      function updateStandbyClockDisplay() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        standbyTimeEl.textContent = hh + ':' + mm;
+
+        try {
+          standbyDateEl.textContent = new Intl.DateTimeFormat('th-TH', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          }).format(now);
+        } catch (e) {
+          standbyDateEl.textContent = now.toLocaleDateString();
+        }
+
+        // Subtle pixel shift once per minute to prevent OLED burn-in
+        const currentMin = now.getMinutes();
+        if (currentMin !== lastShiftMinute) {
+          lastShiftMinute = currentMin;
+          const dx = Math.round((Math.random() - 0.5) * 28);
+          const dy = Math.round((Math.random() - 0.5) * 28);
+          standbyContent.style.transform = `translate(${dx}px, ${dy}px)`;
+        }
+      }
+
+      function enterStandbyMode() {
+        if (isStandby || isLive || isDemoSpeaking || settingsModal.classList.contains('open')) {
+          return;
+        }
+        isStandby = true;
+        clearTimeout(standbyIdleTimer);
+        updateStandbyClockDisplay();
+        standbyOverlay.classList.add('active');
+        standbyClockInterval = setInterval(updateStandbyClockDisplay, 1000);
+      }
+
+      function exitStandbyMode() {
+        if (!isStandby) return;
+        isStandby = false;
+        standbyOverlay.classList.remove('active');
+        if (standbyClockInterval) {
+          clearInterval(standbyClockInterval);
+          standbyClockInterval = null;
+        }
+        standbyContent.style.transform = 'translate(0, 0)';
+        resetStandbyTimer();
+      }
+
+      function resetStandbyTimer() {
+        clearTimeout(standbyIdleTimer);
+        const timeoutSec = getStandbyTimeoutSec();
+        if (timeoutSec <= 0 || isLive || isStandby || settingsModal.classList.contains('open')) {
+          return;
+        }
+        standbyIdleTimer = setTimeout(() => {
+          enterStandbyMode();
+        }, timeoutSec * 1000);
+      }
+
+      standbyOverlay.addEventListener('click', (e) => {
+        e.stopPropagation();
+        exitStandbyMode();
+      });
+
+      standbyOverlay.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+          e.preventDefault();
+          exitStandbyMode();
+        }
+      });
+
+      standbyNowBtn.addEventListener('click', () => {
+        if (isLive) return;
+        enterStandbyMode();
+      });
+
+      ['pointerdown', 'keydown'].forEach((evtName) => {
+        document.addEventListener(evtName, () => {
+          if (!isStandby) {
+            resetStandbyTimer();
+          }
+        }, { passive: true });
+      });
+
+      // ============================================================
+      // 11. Settings Modal & Event Listeners
+      // ============================================================
+      function openSettings() {
+        clearTimeout(standbyIdleTimer);
+        apiKeyInput.value = loadSetting(STORAGE_KEY_API, '');
+        modelInput.value = loadSetting(STORAGE_KEY_MODEL, DEFAULT_MODEL);
+        standbyTimeoutSelect.value = String(getStandbyTimeoutSec());
+
+        const hasBridge = Boolean(window.AndroidBridge && typeof window.AndroidBridge.openApp === 'function');
+        const isStandalone = Boolean(
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+          || window.navigator.standalone
+        );
+        const wakeInfo = wakeLockActive
+          ? ' • เปิดจอค้างไว้ (Wake Lock) ทำงานอยู่'
+          : (navigator.wakeLock ? ' • รองรับเปิดจอค้างไว้ (Wake Lock)' : '');
+
+        if (hasBridge) {
+          envStatus.innerHTML = '<strong>โหมด Android WebView:</strong> ตรวจพบ AndroidBridge พร้อมสั่งเปิด Spotify, YouTube และ Netflix ผ่าน Intent' + wakeInfo;
+        } else if (isStandalone) {
+          envStatus.innerHTML = '<strong>โหมด PWA (แอปเต็มหน้าจอ):</strong> ติดตั้งบนหน้าจอหลักแล้ว' + wakeInfo;
+        } else {
+          envStatus.innerHTML = '<strong>โหมดเว็บเบราว์เซอร์ (รองรับ PWA):</strong> เปิดผ่าน HTTPS แล้วกด "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก" ใน Chrome เพื่อใช้งานเต็มจอ' + wakeInfo;
+        }
+
+        settingsModal.classList.add('open');
+        apiKeyInput.focus();
+      }
+
+      function closeSettings() {
+        settingsModal.classList.remove('open');
+        resetStandbyTimer();
+      }
+
+      openSettingsBtn.addEventListener('click', openSettings);
+      closeSettingsBtn.addEventListener('click', closeSettings);
+      cancelSettingsBtn.addEventListener('click', closeSettings);
+
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeSettings();
+      });
+
+      saveSettingsBtn.addEventListener('click', () => {
+        const key = apiKeyInput.value.trim();
+        const model = modelInput.value.trim() || DEFAULT_MODEL;
+        const standbySec = standbyTimeoutSelect.value;
+        saveSetting(STORAGE_KEY_API, key);
+        saveSetting(STORAGE_KEY_MODEL, model);
+        saveSetting(STORAGE_KEY_STANDBY, standbySec);
+        closeSettings();
+        showError('');
+        setSubtitle(
+          key ? 'บันทึก API Key แล้ว แตะปุ่มไมค์เพื่อเริ่มคุยได้เลย' : 'ล้าง API Key แล้ว (ใช้งานโหมดทดสอบได้)',
+          key ? 'โมเดล: ' + model : 'โหมดทดสอบพร้อมใช้งาน'
+        );
+      });
+
+      toggleTestBtn.addEventListener('click', () => {
+        const open = testPanel.classList.toggle('open');
+        toggleTestBtn.classList.toggle('active', open);
+        toggleTestBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      micBtn.addEventListener('click', () => {
+        if (isLive) {
+          stopLiveSession();
+        } else {
+          startLiveSession();
+        }
+      });
+
+      // Tapping the face toggles live session if API key exists, otherwise runs friendly demo reaction
+      faceStage.addEventListener('click', () => {
+        if (isLive) {
+          stopLiveSession();
+        } else if (loadSetting(STORAGE_KEY_API, '').trim()) {
+          startLiveSession();
+        } else {
+          runDemoSpeech();
+        }
+      });
+
+      document.querySelectorAll('[data-emotion]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setEmotion(btn.dataset.emotion);
+          setSubtitle('แสดงอารมณ์: ' + EMOTION_THEMES[btn.dataset.emotion].label, 'แตะปุ่มไมค์เพื่อคุยเสียงจริง');
+        });
+      });
+
+      demoSpeakBtn.addEventListener('click', runDemoSpeech);
+
+      document.querySelectorAll('[data-open-app]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openExternalApp(btn.dataset.openApp, btn.dataset.query || '');
+        });
+      });
+
+      // ============================================================
+      // 12. PWA Support (Manifest Icons, Install Prompt, Wake Lock)
+      // ============================================================
+      let deferredInstallPrompt = null;
+      let wakeLockSentinel = null;
+      let wakeLockActive = false;
+
+      function createPwaPngIcon(size) {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return null;
+
+          // Pure black background
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, 0, size, size);
+
+          // Glowing cyan robot eyes & smile
+          ctx.fillStyle = '#00e5ff';
+          ctx.strokeStyle = '#00e5ff';
+          const eyeW = size * 0.17;
+          const eyeH = size * 0.23;
+          const eyeR = eyeW / 2;
+          const eyeY = size * 0.27;
+          const leftEyeX = size * 0.21;
+          const rightEyeX = size * 0.62;
+
+          function drawRoundedRect(x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          drawRoundedRect(leftEyeX, eyeY, eyeW, eyeH, eyeR);
+          drawRoundedRect(rightEyeX, eyeY, eyeW, eyeH, eyeR);
+
+          ctx.lineWidth = Math.max(6, size * 0.055);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(size * 0.34, size * 0.66);
+          ctx.quadraticCurveTo(size * 0.5, size * 0.78, size * 0.66, size * 0.66);
+          ctx.stroke();
+
+          return canvas.toDataURL('image/png');
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function attachDynamicPwaManifest() {
+        try {
+          const icon192 = createPwaPngIcon(192);
+          const icon512 = createPwaPngIcon(512);
+          const icons = [];
+          if (icon192) icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' });
+          if (icon512) icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
+
+          const startUrl = (window.location && window.location.href && window.location.protocol.startsWith('http'))
+            ? window.location.href
+            : '.';
+
+          const manifestObj = {
+            name: 'ผู้ช่วย AI ส่วนตัว',
+            short_name: 'ผู้ช่วย AI',
+            description: 'ผู้ช่วย AI ส่วนตัวใบหน้าขยับได้ สื่อสารภาษาไทยแบบเรียลไทม์ พร้อมโหมดนาฬิกาพักจอ',
+            start_url: startUrl,
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#000000',
+            theme_color: '#000000',
+            icons: icons
+          };
+
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(blob);
+          const manifestLink = document.getElementById('pwa-manifest');
+          if (manifestLink) {
+            manifestLink.setAttribute('href', manifestUrl);
+          }
+        } catch (e) {
+          // Keep static inline data-URI manifest fallback
+        }
+      }
+
+      async function requestScreenWakeLock() {
+        if (!('wakeLock' in navigator) || !navigator.wakeLock || document.visibilityState !== 'visible') {
+          return;
+        }
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockActive = true;
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockActive = false;
+          });
+        } catch (e) {
+          wakeLockActive = false;
+        }
+      }
+
+      function initPwaSupport() {
+        attachDynamicPwaManifest();
+
+        // Listen for native PWA install prompt (Chrome / Edge on Android & Desktop)
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          installPwaBtn.style.display = 'inline-flex';
+        });
+
+        installPwaBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try {
+            await deferredInstallPrompt.userChoice;
+          } catch (e) {}
+          deferredInstallPrompt = null;
+          installPwaBtn.style.display = 'none';
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          installPwaBtn.style.display = 'none';
+          setSubtitle('ติดตั้งเป็นแอป PWA บนหน้าจอหลักเรียบร้อยแล้ว', 'พร้อมใช้งานเต็มหน้าจอ');
+        });
+
+        // Keep screen awake in PWA mode (re-acquire when returning to tab)
+        requestScreenWakeLock();
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            requestScreenWakeLock();
+          }
+        });
+        document.addEventListener('pointerdown', () => {
+          if (!wakeLockActive) {
+            requestScreenWakeLock();
+          }
+        }, { passive: true });
+
+        // Register optional sw.js if hosted over HTTPS / localhost
+        if ('serviceWorker' in navigator && window.isSecureContext && window.location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {
+            // Optional sw.js not present; single-file PWA still works cleanly
+          });
+        }
+      }
+
+      // ============================================================
+      // 13. Boot
+      // ============================================================
+      const savedKey = loadSetting(STORAGE_KEY_API, '');
+      if (savedKey) {
+        setSubtitle('พร้อมเชื่อมต่อแล้ว แตะปุ่มไมค์เพื่อคุยภาษาไทย', 'โมเดล: ' + loadSetting(STORAGE_KEY_MODEL, DEFAULT_MODEL));
+      }
+      initPwaSupport();
+      setEmotion('idle');
+      scheduleBlink();
+      resetStandbyTimer();
+      requestAnimationFrame(animationLoop);
+    })();
+  </script>
+</body>
+</html>
